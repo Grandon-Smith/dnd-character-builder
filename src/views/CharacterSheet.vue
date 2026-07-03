@@ -1,120 +1,160 @@
 <script setup>
-import { onBeforeMount, ref, computed } from "vue";
-import { useStore } from "../store";
-import { useRoute } from "vue-router";
-import { characterServices } from "../services/characters";
-import NavHeader from "../components/NavHeader.vue";
-import HealthBar from "../components/HealthBar.vue";
-import BaseStats from "../components/BaseStats.vue";
-import AbilityScoresTable from "../components/AbilityScoresTable.vue";
-import SkillsTable from "../components/SkillsTable.vue";
-import AttacksTable from "../components/AttacksTable.vue";
-import EquipmentList from "../components/EquipmentList.vue";
+  import { onBeforeMount, computed, ref } from 'vue';
+  import { useRoute } from 'vue-router';
+  import { useCharacterStore } from '../store/characterStore.js';
+  import { ASSET_BASE_URL } from '../services/characters.js';
+  import { createSquareAvatarDataUrl } from '../utils/image.js';
+  import NavHeader from '../components/NavHeader.vue';
+  import CharacterHeading from '../components/CharacterHeading.vue';
+  import HealthBar from '../components/HealthBar.vue';
+  import BaseStats from '../components/BaseStats.vue';
+  import AbilityScoresTable from '../components/AbilityScoresTable.vue';
+  import SkillsTable from '../components/SkillsTable.vue';
+  import FeatsTable from '../components/FeatsTable.vue';
+  import AttacksTable from '../components/AttacksTable.vue';
+  import EquipmentList from '../components/EquipmentList.vue';
 
-const store = useStore();
-const route = useRoute();
+  const characterStore = useCharacterStore();
+  const route = useRoute();
+  // Selected character comes from store cache to keep view rendering reactive.
+  const characterData = computed(() => characterStore.selectedCharacterData);
+  const avatarError = ref('');
+  const abilityScoresError = ref('');
+  const hitPointsError = ref('');
 
-const editingSection = ref(null);
-const characterData = computed(() => store.selectedCharacterData);
+  const avatarSrc = computed(() => {
+    const url = characterData.value?.avatarUrl;
 
-onBeforeMount(async () => {
-  console.log("character sheet mount", route);
-  store.setSelectedCharacter(route.params.id);
-  if (!characterData.value) {
-    console.log("inside if statement");
-    const options = {
-      method: "GET",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-    };
-    await characterServices.getAllCharactersForUser(options);
-    setTimeout(() => {
-      store.setSelectedCharacter(route.params.id);
-    }, 1000);
+    if (!url) {
+      return '';
+    }
+
+    return url.startsWith('http') ? url : `${ASSET_BASE_URL}${url}`;
+  });
+
+  onBeforeMount(async () => {
+    // Ensures deep links work even when list cache is empty.
+    await characterStore.ensureCharacterById(route.params.id);
+  });
+
+  async function onAvatarSelected(event) {
+    const file = event.target.files?.[0];
+
+    if (!file || !characterData.value?._id) {
+      return;
+    }
+
+    avatarError.value = '';
+
+    try {
+      const squareDataUrl = await createSquareAvatarDataUrl(file);
+      await characterStore.uploadAvatar(characterData.value._id, squareDataUrl);
+    } catch (error) {
+      avatarError.value = error.message || 'Unable to upload avatar.';
+    }
   }
-});
+
+  async function onSaveAbilityScores(abilityScores) {
+    if (!characterData.value?._id) {
+      return;
+    }
+
+    abilityScoresError.value = '';
+
+    try {
+      await characterStore.updateAbilityScores(characterData.value._id, abilityScores);
+    } catch (error) {
+      abilityScoresError.value = error.message || 'Unable to save ability scores.';
+    }
+  }
+
+  async function onSaveHitPoints(hitPoints) {
+    if (!characterData.value?._id) {
+      return;
+    }
+
+    hitPointsError.value = '';
+
+    try {
+      await characterStore.updateHitPoints(characterData.value._id, hitPoints);
+    } catch (error) {
+      hitPointsError.value = error.message || 'Unable to save hit points.';
+    }
+  }
 </script>
 
 <template>
   <div class="character-sheet-container" v-if="characterData">
     <NavHeader :headerText="characterData.name" />
     <div class="stats-sections-container">
-      <section class="heading-section">
-        <div class="img-container"></div>
-        <div>
-          <h3>Class: {{ characterData.classes[0].name }}</h3>
-          <h3>Level: {{ characterData.level }}</h3>
-          <h3>Background: {{ characterData.background || "acolyte" }}</h3>
-          <h3>Add inspiration up here. btn to add it?</h3>
-        </div>
-      </section>
+      <CharacterHeading
+        :characterData="characterData"
+        :avatarSrc="avatarSrc"
+        :avatarError="avatarError"
+        :isSaving="characterStore.isFetching"
+        @avatar-selected="onAvatarSelected"
+      />
       <HealthBar
         :currentHP="characterData.hitPoints.current"
         :maxHP="characterData.hitPoints.max"
         :tempHP="characterData.hitPoints.temporary"
+        :isSaving="characterStore.isFetching"
+        @save-hit-points="onSaveHitPoints"
       />
+      <p v-if="hitPointsError" class="hit-points-error">{{ hitPointsError }}</p>
       <BaseStats :charData="characterData" />
       <AbilityScoresTable
         infoHeader="Ability Scores"
         :infoArray="characterData.abilityScores"
         :characterLevel="characterData.level"
         :savingThrowProfs="characterData.savingThrowProficiencies"
+        :isSaving="characterStore.isFetching"
+        @save-ability-scores="onSaveAbilityScores"
       />
+      <p v-if="abilityScoresError" class="ability-score-error">
+        {{ abilityScoresError }}
+      </p>
       <SkillsTable
         infoHeader="Skills"
         :characterLevel="characterData.level"
         :skillProfs="characterData.skillProficiencies"
         :abilityScores="characterData.abilityScores"
       />
-      <EquipmentList />
+      <FeatsTable infoHeader="Feats" :selectedFeats="characterData.feats" />
+      <EquipmentList
+        :characterData="characterData"
+        :isSaving="characterStore.isFetching"
+      />
       <AttacksTable />
     </div>
   </div>
 </template>
 
 <style scoped lang="scss">
-.character-sheet-container {
-  background-image: url("../assets/login-bg.jpg");
-  background-size: cover;
-  width: 100%;
-}
-
-.stats-sections-container {
-  display: grid;
-  grid-template-columns: 1fr;
-  padding: 0.5rem 0.25rem;
-
-  & > * {
-    min-width: 0;
-    margin-bottom: 1.5rem;
-  }
-
-  .heading-section {
-    display: flex;
-    flex-direction: column;
+  .character-sheet-container {
+    background-image: url('../assets/login-bg.jpg');
+    background-size: cover;
     width: 100%;
-
-    .img-container {
-      background-color: black;
-      width: clamp(5rem, 40%, 12rem);
-      aspect-ratio: 1/1;
-      margin: 1.5rem auto;
-    }
   }
-}
 
-@media only screen and (min-width: 600px) {
   .stats-sections-container {
-    .heading-section {
-      flex-direction: row;
-      gap: 1rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    padding: 0.5rem 0.25rem;
 
-      padding: 0.5rem;
-
-      .img-container {
-        margin: 0;
-      }
+    & > * {
+      min-width: 0;
+      margin-bottom: 1.5rem;
     }
   }
-}
+
+  .ability-score-error {
+    color: #b00020;
+    margin: -1rem 0.5rem 0.5rem 0.5rem;
+  }
+
+  .hit-points-error {
+    color: #b00020;
+    margin: -1rem 0.5rem 0.5rem 0.5rem;
+  }
 </style>

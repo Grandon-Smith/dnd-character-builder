@@ -1,56 +1,82 @@
-import { createWebHistory, createRouter } from "vue-router";
-import LoginAndNewUser from "../views/LoginAndNewUser.vue";
-import ChooseCharacter from "../views/ChooseCharacter.vue";
-import NewCharacter from "../views/NewCharacter.vue";
-import CharacterSheet from "../views/CharacterSheet.vue";
-import Home from "../views/Home.vue";
-
-const isAuthenticated = () => {
-  return !!localStorage.getItem("token");
-};
-
-const publicRoutes = ["/", "/login", "/create-account"];
+import { createWebHistory, createRouter } from 'vue-router';
+import { useAuthStore } from '../store/authStore.js';
+import LoginAndCreateAcct from '../views/LoginAndCreateAcct.vue';
+import ForgotPassword from '../views/ForgotPassword.vue';
+import ChooseCharacter from '../views/ChooseCharacter.vue';
+import NewCharacter from '../views/NewCharacter.vue';
+import EditCharacter from '../views/EditCharacter.vue';
+import CharacterSheet from '../views/CharacterSheet.vue';
+import Home from '../views/Home.vue';
 
 const routes = [
   {
-    path: "/login",
-    name: "Login",
-    component: LoginAndNewUser,
+    path: '/login',
+    name: 'Login',
+    component: LoginAndCreateAcct,
+    meta: {
+      requiresAuth: false,
+    },
   },
   {
-    path: "/create-account",
-    name: "Create Account",
-    component: LoginAndNewUser,
+    path: '/create-account',
+    name: 'Create Account',
+    component: LoginAndCreateAcct,
+    meta: {
+      requiresAuth: false,
+    },
   },
   {
-    path: "/add-character",
-    name: "New Character",
+    path: '/forgot-password',
+    name: 'Forgot Password',
+    component: ForgotPassword,
+    meta: {
+      requiresAuth: false,
+    },
+  },
+  {
+    path: '/add-character',
+    name: 'New Character',
     component: NewCharacter,
+    meta: {
+      requiresAuth: true,
+    },
   },
   {
-    path: "/character-sheet/:id",
-    name: "Character Sheet",
+    path: '/character-sheet/:id',
+    name: 'Character Sheet',
     component: CharacterSheet,
+    meta: {
+      requiresAuth: true,
+    },
   },
   {
-    path: "/choose-character",
-    name: "Choose Character",
+    path: '/edit-character/:id',
+    name: 'Edit Character',
+    component: EditCharacter,
+    meta: {
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/choose-character',
+    name: 'Choose Character',
     component: ChooseCharacter,
-  },
-  // {
-  // 	path: "/add-member",
-  // 	name: "Choose Character",
-  // 	component: ChooseCharacter,
-  // },
-  {
-    path: "/test",
-    name: "Test",
-    component: () => import("../views/Test.vue"),
+    meta: {
+      requiresAuth: true,
+    },
   },
   {
-    path: "/",
-    name: "Home",
+    path: '/test',
+    name: 'Test',
+    component: () => import('../views/Test.vue'),
+  },
+  {
+    path: '/',
+    name: 'Home',
     component: Home,
+    meta: {
+      requiresAuth: false,
+    },
   },
 ];
 
@@ -60,14 +86,17 @@ const router = createRouter({
 });
 
 // global route auth guard
-router.beforeEach((to, from, next) => {
-  console.log("router beforeEach: ", isAuthenticated());
-  if (!publicRoutes.includes(to.path) && !isAuthenticated()) {
-    // force user to /login, change this if needed
-    next("/login");
-  } else {
-    // user is authenticated or route is public
-    next();
+router.beforeEach(async (to) => {
+  const authStore = useAuthStore();
+
+  // Resolve session status once so route decisions are based on known auth state.
+  if (!authStore.authChecked) {
+    await authStore.checkAuth();
+  }
+
+  // Redirect unauthenticated users away from protected routes.
+  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+    return '/login';
   }
 });
 

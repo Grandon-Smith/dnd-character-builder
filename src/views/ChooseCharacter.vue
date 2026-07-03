@@ -1,83 +1,91 @@
 <script setup>
-import ChooseCharacterCard from "../components/ChooseCharacterCard.vue";
-import NavHeader from "../components/NavHeader.vue";
-import { characterServices } from "../services/characters";
-import { useStore } from "../store";
-import { onBeforeMount } from "vue";
+  import ChooseCharacterCard from '../components/ChooseCharacterCard.vue';
+  import NavHeader from '../components/NavHeader.vue';
+  import { useCharacterStore } from '../store/characterStore.js';
+  import { onBeforeMount } from 'vue';
 
-const store = useStore();
+  const characterStore = useCharacterStore();
 
-onBeforeMount(() => {
-  console.log("choose char mount", store);
-  if (!store.userData.characters.length) {
-    const options = {
-      method: "GET",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-    };
-    characterServices.getAllCharactersForUser(options);
+  onBeforeMount(() => {
+    // Lazy-load list so repeated visits can reuse cached store data.
+    if (!characterStore.characters.length) {
+      characterStore.getAllCharacters().catch(() => {
+        // Store handles error state.
+      });
+    }
+  });
+
+  async function handleDeleteCharacter(characterId) {
+    try {
+      await characterStore.deleteCharacter(characterId);
+    } catch {
+      // Store handles error state.
+    }
   }
-});
 </script>
 
 <template>
   <div class="choose-character-container">
     <NavHeader :headerText="'Choose Character'" />
-    <button @click="store.logout()">LOGOUT</button>
-    <p><button @click="store.fetchProfile()">GET PROFILE</button></p>
     <p>
       <router-link to="/login">go login</router-link>
     </p>
     <router-link to="/">go home</router-link>
     <section
-      v-if="store.userData.characters.length"
+      v-if="characterStore.characters.length"
       role="region"
       class="characters-container"
     >
       <ChooseCharacterCard
-        v-for="(character, i) in store.userData.characters"
+        v-for="(character, i) in characterStore.characters"
         :characterObj="character"
         :cardIndex="i"
-        :key="i"
+        :busy="characterStore.isFetching"
+        :key="character._id"
+        @delete-character="handleDeleteCharacter"
       />
     </section>
-    <p v-if="!store.userData.characters.length" class="no-character-warn">
+    <p v-if="characterStore.errorMsg" class="error-text">{{ characterStore.errorMsg }}</p>
+    <p v-if="!characterStore.characters.length" class="no-character-warn">
       Looks like you don't have a character yet. Lets change that!
     </p>
     <router-link to="/add-character"
-      ><button class="new-char-btn btn-1">
-        Create a new character!
-      </button></router-link
+      ><button class="new-char-btn btn-1">Create a new character!</button></router-link
     >
   </div>
 </template>
 
 <style scoped>
-.choose-character-container {
-  background-image: url("../assets/login-bg.jpg");
-  background-size: cover;
-  height: 100%;
-}
+  .choose-character-container {
+    background-image: url('../assets/login-bg.jpg');
+    background-size: cover;
+    height: 100%;
+  }
 
-.characters-container {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-  padding: 1rem;
-}
-
-.no-character-warn {
-  padding: 1rem;
-}
-
-.new-char-btn {
-  margin: 1.5rem auto;
-}
-
-@media only screen and (min-width: 600px) {
   .characters-container {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding: 1rem;
   }
-}
+
+  .no-character-warn {
+    padding: 1rem;
+  }
+
+  .new-char-btn {
+    margin: 1.5rem auto;
+  }
+
+  .error-text {
+    color: #b00020;
+    padding: 0 1rem;
+  }
+
+  @media only screen and (min-width: 600px) {
+    .characters-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+  }
 </style>
