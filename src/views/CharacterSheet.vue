@@ -2,6 +2,7 @@
   import { onBeforeMount, computed, ref } from 'vue';
   import { useRoute } from 'vue-router';
   import { useCharacterStore } from '../store/characterStore.js';
+  import { useReferenceStore } from '../store/referenceStore.js';
   import { ASSET_BASE_URL } from '../services/characters.js';
   import { createSquareAvatarDataUrl } from '../utils/image.js';
   import NavHeader from '../components/NavHeader.vue';
@@ -15,12 +16,14 @@
   import EquipmentList from '../components/EquipmentList.vue';
 
   const characterStore = useCharacterStore();
+  const referenceStore = useReferenceStore();
   const route = useRoute();
   // Selected character comes from store cache to keep view rendering reactive.
   const characterData = computed(() => characterStore.selectedCharacterData);
   const avatarError = ref('');
   const abilityScoresError = ref('');
   const hitPointsError = ref('');
+  const referenceError = ref('');
 
   const avatarSrc = computed(() => {
     const url = characterData.value?.avatarUrl;
@@ -35,6 +38,14 @@
   onBeforeMount(async () => {
     // Ensures deep links work even when list cache is empty.
     await characterStore.ensureCharacterById(route.params.id);
+
+    if (!referenceStore.loaded) {
+      try {
+        await referenceStore.loadReferenceData();
+      } catch (error) {
+        referenceError.value = error.message || 'Unable to load skills reference data.';
+      }
+    }
   });
 
   async function onAvatarSelected(event) {
@@ -114,6 +125,7 @@
       <p v-if="abilityScoresError" class="ability-score-error">
         {{ abilityScoresError }}
       </p>
+      <p v-if="referenceError" class="ability-score-error">{{ referenceError }}</p>
       <SkillsTable
         infoHeader="Skills"
         :characterLevel="characterData.level"
@@ -125,7 +137,7 @@
         :characterData="characterData"
         :isSaving="characterStore.isFetching"
       />
-      <AttacksTable />
+      <AttacksTable infoHeader="Attacks" :characterData="characterData" />
     </div>
   </div>
 </template>

@@ -1,4 +1,5 @@
 <script setup>
+  import { onMounted } from 'vue';
   import { useReferenceStore } from '../store/referenceStore';
   import { calcProficiencyBonus, calcAbilityModifier } from '../utils';
 
@@ -10,6 +11,19 @@
   });
 
   const referenceStore = useReferenceStore();
+
+  onMounted(async () => {
+    if (referenceStore.loading) {
+      return;
+    }
+
+    const shouldForceReload = referenceStore.loaded && !referenceStore.skills.length;
+    const shouldInitialLoad = !referenceStore.loaded;
+
+    if (shouldInitialLoad || shouldForceReload) {
+      await referenceStore.loadReferenceData(shouldForceReload).catch(() => {});
+    }
+  });
 
   // Skill bonus = ability modifier (+ proficiency bonus when proficient).
   function calcSkillBonus(ability, skillName) {

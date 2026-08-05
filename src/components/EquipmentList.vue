@@ -20,6 +20,8 @@
   const isAddModalOpen = ref(false);
   const searchQuery = ref('');
   const saveError = ref('');
+  const searchError = ref('');
+  const ATTUNEMENT_LIMIT = 3;
 
   const allItems = computed(() => {
     const normalize = (item, sourceType) => ({
@@ -41,6 +43,16 @@
           .join(', ') ||
         item.special?.join(' ') ||
         '',
+      isWeapon:
+        item.equipment_category?.key === 'weapon' ||
+        item.equipment_category?.name === 'Weapon' ||
+        typeof item.weapon_category === 'string',
+      hasLightProperty: Array.isArray(item.properties)
+        ? item.properties.some((prop) => prop?.key === 'light')
+        : false,
+      requiresAttunement: Array.isArray(item.desc)
+        ? item.desc.join(' ').toLowerCase().includes('requires attunement')
+        : false,
     });
 
     const equipment = (referenceStore.equipment || []).map((item) =>
@@ -50,7 +62,16 @@
       normalize(item, 'magic-item'),
     );
 
-    return [...equipment, ...magicItems].filter((item) => item.id);
+    const byId = new Map();
+    for (const item of [...equipment, ...magicItems]) {
+      if (!item.id || byId.has(item.id)) {
+        continue;
+      }
+
+      byId.set(item.id, item);
+    }
+
+    return [...byId.values()];
   });
 
   const allItemsById = computed(() => {
@@ -69,17 +90,39 @@
     return ownedItemIds.value.map((id) => allItemsById.value.get(id)).filter(Boolean);
   });
 
-  const filteredSearchResults = computed(() => {
-    const query = searchQuery.value.trim().toLowerCase();
+  const equippedEntries = computed(() => {
+    return Array.isArray(props.characterData?.equipped)
+      ? props.characterData.equipped
+      : [];
+  });
 
-    if (!query) {
-      return [];
+  const equippedByItemKey = computed(() => {
+    const map = new Map();
+
+    for (const entry of equippedEntries.value) {
+      const key = String(entry?.itemKey || '');
+      if (key) {
+        map.set(key, entry);
+      }
     }
 
-    const owned = new Set(ownedItemIds.value);
+    return map;
+  });
 
-    return allItems.value
-      .filter((item) => !owned.has(item.id))
+  const attunedCount = computed(() => {
+    return equippedEntries.value.filter((entry) => entry?.attuned).length;
+  });
+
+  const filteredSearchResults = computed(() => {
+    const query = searchQuery.value.trim().toLowerCase();
+    const owned = new Set(ownedItemIds.value);
+    const basePool = allItems.value.filter((item) => !owned.has(item.id));
+
+    if (!query) {
+      return basePool.slice(0, 25);
+    }
+
+    return basePool
       .filter(
         (item) =>
           item.name.toLowerCase().includes(query) ||
@@ -92,9 +135,19 @@
     return ownedItems.value.reduce((sum, item) => sum + (item.weight || 0), 0);
   });
 
-  function openAddModal() {
+  async function openAddModal() {
     saveError.value = '';
+    searchError.value = '';
     searchQuery.value = '';
+
+    if (!referenceStore.loaded && !referenceStore.loading) {
+      try {
+        await referenceStore.loadReferenceData();
+      } catch (error) {
+        searchError.value = error.message || 'Unable to load equipment and magic items.';
+      }
+    }
+
     isAddModalOpen.value = true;
   }
 
@@ -110,12 +163,23 @@
     saveError.value = '';
 
     try {
-      await characterStore.updateCharacter(props.characterData._id, {
-        ...props.characterData,
-        inventory: nextInventory,
-      });
+      await characterStore.updateInventory(props.characterData._id, nextInventory);
     } catch (error) {
       saveError.value = error.message || 'Unable to update equipment.';
+    }
+  }
+
+  async function persistEquipped(nextEquipped) {
+    if (!props.characterData?._id) {
+      return;
+    }
+
+    saveError.value = '';
+
+    try {
+      await characterStore.updateEquipped(props.characterData._id, nextEquipped);
+    } catch (error) {
+      saveError.value = error.message || 'Unable to update equipped state.';
     }
   }
 
@@ -134,6 +198,90 @@
     const nextInventory = ownedItemIds.value.filter((id) => id !== itemId);
     await persistInventory(nextInventory);
   }
+
+  function itemIsEquipped(itemId) {
+    return equippedByItemKey.value.has(String(itemId));
+  }
+
+  async function equipItem(itemId) {
+    const item = allItemsById.value.get(String(itemId));
+
+    if (!item || itemIsEquipped(itemId)) {
+      return;
+    }
+
+    const nextEquipped = [...equippedEntries.value];
+
+    if (item.isWeapon) {
+      const equippedWeapons = nextEquipped
+        .map((entry) => allItemsById.value.get(String(entry?.itemKey || '')))
+        .filter((entryItem) => entryItem?.isWeapon);
+
+      if (equippedWeapons.length >= 2) {
+        saveError.value = 'You can equip at most two weapons.';
+        return;
+      }
+
+      if (equippedWeapons.length === 1 && !item.hasLightProperty) {
+        saveError.value = 'A second weapon must have the light property.';
+        return;
+      }
+
+      const slot = equippedWeapons.length === 0 ? 'main-hand' : 'off-hand';
+
+      nextEquipped.push({
+        itemKey: item.id,
+        sourceType: item.sourceType,
+        slot,
+        attuned: false,
+      });
+    } else {
+      nextEquipped.push({
+        itemKey: item.id,
+        sourceType: item.sourceType,
+        slot: '',
+        attuned: false,
+      });
+    }
+
+    await persistEquipped(nextEquipped);
+  }
+
+  async function unequipItem(itemId) {
+    const nextEquipped = equippedEntries.value.filter(
+      (entry) => String(entry?.itemKey || '') !== String(itemId),
+    );
+
+    await persistEquipped(nextEquipped);
+  }
+
+  async function toggleAttuned(itemId) {
+    const item = allItemsById.value.get(String(itemId));
+    const currentEntry = equippedByItemKey.value.get(String(itemId));
+
+    if (!item || !currentEntry || !item.requiresAttunement) {
+      return;
+    }
+
+    const wantsAttuned = !currentEntry.attuned;
+    if (wantsAttuned && attunedCount.value >= ATTUNEMENT_LIMIT) {
+      saveError.value = 'A character can attune to at most 3 magic items.';
+      return;
+    }
+
+    const nextEquipped = equippedEntries.value.map((entry) => {
+      if (String(entry?.itemKey || '') !== String(itemId)) {
+        return entry;
+      }
+
+      return {
+        ...entry,
+        attuned: wantsAttuned,
+      };
+    });
+
+    await persistEquipped(nextEquipped);
+  }
 </script>
 <template>
   <div class="equipment-container">
@@ -150,6 +298,8 @@
           <th>Name</th>
           <th>Type</th>
           <th>Weight</th>
+          <th>Equipped</th>
+          <th>Attunement</th>
           <th>Details</th>
           <th>Actions</th>
         </tr>
@@ -160,31 +310,75 @@
           <td>{{ item.category }}</td>
           <td>{{ item.weight || '-' }} lb</td>
           <td>
+            <span v-if="itemIsEquipped(item.id)">
+              Equipped
+              {{
+                equippedByItemKey.get(item.id)?.slot
+                  ? `(${equippedByItemKey.get(item.id)?.slot})`
+                  : ''
+              }}
+            </span>
+            <span v-else>Not equipped</span>
+          </td>
+          <td>
+            <span v-if="!item.requiresAttunement">N/A</span>
+            <span v-else>{{
+              equippedByItemKey.get(item.id)?.attuned ? 'Attuned' : 'Not attuned'
+            }}</span>
+          </td>
+          <td>
             <details>
               <summary>Properties</summary>
               <p>{{ item.details || 'No additional details.' }}</p>
             </details>
           </td>
           <td>
+            <button
+              v-if="!itemIsEquipped(item.id)"
+              class="remove-btn"
+              :disabled="isSaving"
+              @click="equipItem(item.id)"
+            >
+              Equip
+            </button>
+            <button
+              v-else
+              class="remove-btn"
+              :disabled="isSaving"
+              @click="unequipItem(item.id)"
+            >
+              Unequip
+            </button>
+            <button
+              v-if="item.requiresAttunement && itemIsEquipped(item.id)"
+              class="remove-btn"
+              :disabled="isSaving"
+              @click="toggleAttuned(item.id)"
+            >
+              {{ equippedByItemKey.get(item.id)?.attuned ? 'Unattune' : 'Attune' }}
+            </button>
             <button class="remove-btn" :disabled="isSaving" @click="removeItem(item.id)">
               Remove
             </button>
           </td>
         </tr>
         <tr v-if="!ownedItems.length">
-          <td colspan="5" class="empty-state">No equipment added yet.</td>
+          <td colspan="7" class="empty-state">No equipment added yet.</td>
         </tr>
       </tbody>
     </table>
 
     <p class="total-weight"><strong>Total Weight:</strong> {{ totalWeight }} lb</p>
+    <p class="total-weight"><strong>Attuned:</strong> {{ attunedCount }}/3</p>
 
     <div v-if="isAddModalOpen" class="modal-backdrop" @click.self="closeAddModal">
       <div class="modal-panel">
         <div class="modal-header">
-          <h3>Add Item</h3>
+          <h3>Add Equipment</h3>
           <button class="close-btn" @click="closeAddModal">Close</button>
         </div>
+
+        <p v-if="searchError" class="save-error">{{ searchError }}</p>
 
         <input
           v-model="searchQuery"
@@ -200,6 +394,9 @@
               <span>{{ result.name }}</span>
               <span class="result-meta">{{ result.category }}</span>
             </button>
+          </li>
+          <li v-if="!searchQuery && !filteredSearchResults.length" class="empty-search">
+            No available items to add.
           </li>
           <li v-if="searchQuery && !filteredSearchResults.length" class="empty-search">
             No matching items found.

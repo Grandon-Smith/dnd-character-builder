@@ -3,7 +3,7 @@ import { useAuthStore } from '../store/authStore.js';
 import LoginAndCreateAcct from '../views/LoginAndCreateAcct.vue';
 import ForgotPassword from '../views/ForgotPassword.vue';
 import ChooseCharacter from '../views/ChooseCharacter.vue';
-import NewCharacter from '../views/NewCharacter.vue';
+import CreateCharacter from '../views/CreateCharacter.vue';
 import EditCharacter from '../views/EditCharacter.vue';
 import CharacterSheet from '../views/CharacterSheet.vue';
 import Home from '../views/Home.vue';
@@ -34,9 +34,9 @@ const routes = [
     },
   },
   {
-    path: '/add-character',
-    name: 'New Character',
-    component: NewCharacter,
+    path: '/create-character',
+    name: 'Create Character',
+    component: CreateCharacter,
     meta: {
       requiresAuth: true,
     },

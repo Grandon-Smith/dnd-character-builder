@@ -22,7 +22,7 @@
       },
       {
         text: 'Add Character',
-        path: '/add-character',
+        path: '/create-character',
       },
     ];
 

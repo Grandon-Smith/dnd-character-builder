@@ -1,8 +1,6 @@
-const RAW_API_URL = import.meta.env.VITE_API_URL_DEV || 'http://localhost:3000';
-// Supports either a base host URL or a pre-scoped /api/auth URL.
-const API_URL = RAW_API_URL.endsWith('/api/auth')
-  ? RAW_API_URL
-  : `${RAW_API_URL}/api/auth`;
+import { buildApiPath } from './api-base.js';
+
+const API_URL = buildApiPath('auth');
 
 // Converts HTTP failures into thrown errors so stores can handle one error path.
 async function parseResponse(response) {

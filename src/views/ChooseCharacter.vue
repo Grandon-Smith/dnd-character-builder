@@ -49,7 +49,7 @@
     <p v-if="!characterStore.characters.length" class="no-character-warn">
       Looks like you don't have a character yet. Lets change that!
     </p>
-    <router-link to="/add-character"
+    <router-link to="/create-character"
       ><button class="new-char-btn btn-1">Create a new character!</button></router-link
     >
   </div>

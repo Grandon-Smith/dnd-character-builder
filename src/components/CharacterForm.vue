@@ -3,6 +3,10 @@
   import { useReferenceStore } from '../store/referenceStore.js';
   import NavHeader from './NavHeader.vue';
   import { createSquareAvatarDataUrl } from '../utils/image.js';
+  import DefiningTraitsSection from './character-form/DefiningTraitsSection.vue';
+  import AbilityAndHealthSection from './character-form/AbilityAndHealthSection.vue';
+  import AvatarUploadSection from './character-form/AvatarUploadSection.vue';
+  import FeatsAndSkillsSection from './character-form/FeatsAndSkillsSection.vue';
 
   const props = defineProps({
     headerText: {
@@ -152,26 +156,6 @@
   const raceOptions = computed(() => referenceStore.races);
   const featOptions = computed(() => referenceStore.feats);
 
-  // Adds a new empty class row for multiclass entry.
-  function addClass() {
-    character.value.classes.push({ name: '', subclass: '', level: 1 });
-  }
-
-  // Removes a class row at the selected index.
-  function removeClass(index) {
-    character.value.classes.splice(index, 1);
-  }
-
-  // Adds a new feat selection row.
-  function addFeat() {
-    character.value.feats.push('');
-  }
-
-  // Removes a feat selection row.
-  function removeFeat(index) {
-    character.value.feats.splice(index, 1);
-  }
-
   // Lightweight class-name list used by rules calculations.
   const selectedClassNames = computed(() => character.value.classes.map((c) => c.name));
   // Normalize background key for static rules lookup.
@@ -312,160 +296,31 @@
   <div>
     <NavHeader :headerText="headerText" />
     <form @submit.prevent="submitCharacter">
-      <label for="name">Character Name</label>
-      <input id="name" v-model="character.name" required maxlength="50" />
+      <DefiningTraitsSection
+        :character="character"
+        :classOptions="classOptions"
+        :raceOptions="raceOptions"
+        :isSubmitting="isSubmitting"
+      />
 
-      <label for="race">Race</label>
-      <select id="race" v-model="character.race" required>
-        <option v-for="race in raceOptions" :value="race.key" :key="race.key">
-          {{ race.name }}
-        </option>
-      </select>
+      <AbilityAndHealthSection :character="character" />
 
-      <fieldset>
-        <legend>Classes</legend>
-        <div v-for="(cls, index) in character.classes" :key="index">
-          <label :for="`class-name-${index}`">Class Name</label>
-          <select :id="`class-name-${index}`" v-model="cls.name" required>
-            <option
-              v-for="charClass in classOptions"
-              :key="charClass.key"
-              :value="charClass.key"
-            >
-              {{ charClass.name }}
-            </option>
-          </select>
+      <AvatarUploadSection
+        :avatarPreviewUrl="avatarPreviewUrl"
+        :avatarError="avatarError"
+        @avatar-selected="onAvatarSelected"
+      />
 
-          <label :for="`class-subclass-${index}`">Subclass (optional)</label>
-          <input
-            :id="`class-subclass-${index}`"
-            v-model="cls.subclass"
-            type="text"
-            maxlength="80"
-          />
-
-          <label :for="`class-level-${index}`">Class Level</label>
-          <input
-            :id="`class-level-${index}`"
-            v-model.number="cls.level"
-            type="number"
-            min="1"
-            required
-          />
-
-          <button
-            :disabled="isSubmitting"
-            class="btn-1"
-            type="button"
-            @click="removeClass(index)"
-          >
-            Remove
-          </button>
-        </div>
-        <button :disabled="isSubmitting" class="btn-1" type="button" @click="addClass">
-          Add Class
-        </button>
-      </fieldset>
-
-      <fieldset>
-        <legend>Ability Scores</legend>
-        <div v-for="(value, stat) in character.abilityScores" :key="stat">
-          <label :for="stat">{{ stat.charAt(0).toUpperCase() + stat.slice(1) }}</label>
-          <input
-            :id="stat"
-            v-model.number="character.abilityScores[stat]"
-            type="number"
-            required
-          />
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Hit Points</legend>
-        <label for="hp-max">Max HP</label>
-        <input
-          id="hp-max"
-          v-model.number="character.hitPoints.max"
-          type="number"
-          required
-        />
-      </fieldset>
-
-      <fieldset>
-        <legend>Avatar</legend>
-        <label for="avatar-upload">Upload Avatar (square crop applied)</label>
-        <input
-          id="avatar-upload"
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          @change="onAvatarSelected"
-        />
-        <p v-if="avatarError" class="avatar-error">{{ avatarError }}</p>
-        <div v-if="avatarPreviewUrl" class="avatar-preview-wrapper">
-          <img :src="avatarPreviewUrl" alt="Avatar preview" class="avatar-preview" />
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Feats</legend>
-        <div v-for="(feat, index) in character.feats" :key="`feat-${index}`">
-          <label :for="`feat-${index}`">Feat</label>
-          <select :id="`feat-${index}`" v-model="character.feats[index]" required>
-            <option value="" disabled>Select feat</option>
-            <option
-              v-for="featOption in featOptions"
-              :key="featOption.key"
-              :value="featOption.key"
-            >
-              {{ featOption.name }}
-            </option>
-          </select>
-          <button
-            :disabled="isSubmitting"
-            class="btn-1"
-            type="button"
-            @click="removeFeat(index)"
-          >
-            Remove
-          </button>
-        </div>
-        <button :disabled="isSubmitting" class="btn-1" type="button" @click="addFeat">
-          Add Feat
-        </button>
-      </fieldset>
-
-      <fieldset>
-        <legend>Skill Proficiencies</legend>
-
-        <p>
-          Choose {{ maxSkillChoices }} skills
-          <strong>{{ selectedSkillCount }}/{{ maxSkillChoices }}</strong>
-          selected
-        </p>
-
-        <div v-if="autoSkills.length">
-          <p><strong>Automatic Proficiencies:</strong></p>
-          <ul>
-            <li v-for="skill in autoSkills" :key="`auto-${skill}`">
-              {{ skill }} (granted by class)
-            </li>
-          </ul>
-        </div>
-
-        <div v-for="skill in availableSkills" :key="skill" style="margin-bottom: 6px">
-          <label>
-            <input
-              type="checkbox"
-              :value="skill"
-              v-model="character.skillProficiencies"
-              :disabled="
-                disableUnselected && !character.skillProficiencies.includes(skill)
-              "
-            />
-            {{ skill }}
-          </label>
-        </div>
-      </fieldset>
+      <FeatsAndSkillsSection
+        :character="character"
+        :featOptions="featOptions"
+        :autoSkills="autoSkills"
+        :availableSkills="availableSkills"
+        :maxSkillChoices="maxSkillChoices"
+        :selectedSkillCount="selectedSkillCount"
+        :disableUnselected="disableUnselected"
+        :isSubmitting="isSubmitting"
+      />
 
       <button :disabled="isSubmitting" type="submit" class="btn-1">
         {{ submitLabel }}

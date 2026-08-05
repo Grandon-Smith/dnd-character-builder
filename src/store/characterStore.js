@@ -236,5 +236,61 @@ export const useCharacterStore = defineStore('characterStore', {
         this.fetchingData = false;
       }
     },
+
+    async updateInventory(characterId, inventory) {
+      this.fetchingData = true;
+      this.setErrorMsg('');
+
+      try {
+        const result = await characterServices.updateCharacterInventory(
+          characterId,
+          inventory,
+        );
+        const updatedCharacter = result.character;
+
+        this.characters = this.characters.map((character) =>
+          character._id === updatedCharacter._id ? updatedCharacter : character,
+        );
+
+        if (this.selectedCharacter?._id === updatedCharacter._id) {
+          this.selectedCharacter = updatedCharacter;
+        }
+
+        return updatedCharacter;
+      } catch (error) {
+        this.setErrorMsg(error.message || 'Failed to update inventory');
+        throw error;
+      } finally {
+        this.fetchingData = false;
+      }
+    },
+
+    async updateEquipped(characterId, equipped) {
+      this.fetchingData = true;
+      this.setErrorMsg('');
+
+      try {
+        const result = await characterServices.updateCharacterEquipped(
+          characterId,
+          equipped,
+        );
+        const updatedCharacter = result.character;
+
+        this.characters = this.characters.map((character) =>
+          character._id === updatedCharacter._id ? updatedCharacter : character,
+        );
+
+        if (this.selectedCharacter?._id === updatedCharacter._id) {
+          this.selectedCharacter = updatedCharacter;
+        }
+
+        return updatedCharacter;
+      } catch (error) {
+        this.setErrorMsg(error.message || 'Failed to update equipped items');
+        throw error;
+      } finally {
+        this.fetchingData = false;
+      }
+    },
   },
 });
