@@ -1,5 +1,6 @@
 <script setup>
   import { ref, computed, watch } from 'vue';
+  import { Button } from '@/components/ui/button';
   import { calcProficiencyBonus, calcAbilityModifier } from '../utils';
 
   const props = defineProps({
@@ -100,12 +101,21 @@
 </script>
 
 <template>
-  <section class="info-block-container">
+  <section class="info-block-container parchment-card">
     <h2>{{ infoHeader }}</h2>
-    <button class="edit-btn" :disabled="isSaving" @click="handleActionClick">
+    <div class="torn-divider" aria-hidden="true"></div>
+    <Button
+      variant="outline"
+      size="sm"
+      class="edit-btn"
+      :disabled="isSaving"
+      @click="handleActionClick"
+    >
       {{ actionLabel }}
-    </button>
-    <p v-if="validationError" class="validation-error">{{ validationError }}</p>
+    </Button>
+    <p v-if="validationError" class="text-destructive validation-error">
+      {{ validationError }}
+    </p>
     <div class="ability-table-wrapper">
       <table class="ability-table">
         <thead>
@@ -162,7 +172,6 @@
     position: relative;
 
     .validation-error {
-      color: #b00020;
       margin: 0.25rem 0.5rem 0.5rem 0.5rem;
     }
 
@@ -191,11 +200,11 @@
         }
 
         & td:first-of-type {
-          background-color: #dddddd;
+          background-color: var(--muted);
         }
 
         & td:not(:first-of-type) {
-          background-color: #fff;
+          background-color: var(--card);
         }
 
         & tr > td:first-of-type,

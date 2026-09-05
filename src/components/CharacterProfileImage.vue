@@ -20,7 +20,9 @@
 
 <style scoped lang="scss">
   .img-container {
-    background-color: black;
+    background-color: var(--muted);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
     width: clamp(5rem, 40%, 12rem);
     aspect-ratio: 1 / 1;
     margin: 1.5rem auto;

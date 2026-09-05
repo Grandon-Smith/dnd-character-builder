@@ -24,7 +24,7 @@
 </script>
 
 <template>
-  <section class="info-block-container">
+  <section class="info-block-container parchment-card">
     <h2>{{ infoHeader }}</h2>
     <div class="feats-table-wrapper">
       <table class="feats-table">
@@ -72,12 +72,12 @@
 
     & td:first-of-type,
     td:nth-of-type(2) {
-      background-color: #dddddd;
+      background-color: var(--muted);
       white-space: nowrap;
     }
 
     & td:nth-of-type(3) {
-      background-color: #fff;
+      background-color: var(--card);
       min-width: 260px;
     }
   }

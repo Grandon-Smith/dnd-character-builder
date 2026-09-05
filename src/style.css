@@ -8,12 +8,57 @@
 @font-face {
   font-family: 'Cinzel';
   src: url('/Cinzel.ttf');
+  font-weight: 400 900;
+}
+
+@font-face {
+  font-family: 'EB Garamond';
+  src: url('/EBGaramond.ttf');
+  font-weight: 400;
 }
 
 @font-face {
   font-family: 'EB Garamond';
   src: url('/EBGaramond.ttf');
   font-weight: 700;
+}
+
+@font-face {
+  font-family: 'Marcellus';
+  src: url('/Marcellus.ttf');
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: 'Grenze';
+  src: url('/Grenze.ttf');
+  font-weight: 400 700;
+}
+
+@font-face {
+  font-family: 'Almendra';
+  src: url('/Almendra-Bold.ttf');
+  font-weight: 700;
+}
+
+@font-face {
+  font-family: 'Caudex';
+  src: url('/Caudex-Regular.ttf');
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: 'Noto Sans';
+  src: url('/NotoSans.ttf');
+  font-weight: 400;
+}
+
+body,
+p,
+input,
+select,
+textarea {
+  font-family: var(--font-body);
 }
 
 h1,
@@ -25,11 +70,13 @@ h6,
 label,
 button {
   font-family: var(--font-heading);
+  letter-spacing: 0.01em;
 }
 
 @theme inline {
   --font-heading: 'Cinzel', serif;
   --font-body: 'EB Garamond', serif;
+  --font-display: 'Grenze', serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -67,73 +114,74 @@ button {
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* Parchment & leather palette: aged D&D 5e rulebook aesthetic. */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.147 0.004 49.25);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.147 0.004 49.25);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.147 0.004 49.25);
-  --primary: oklch(0.216 0.006 56.043);
-  --primary-foreground: oklch(0.985 0.001 106.423);
-  --secondary: oklch(0.97 0.001 106.424);
-  --secondary-foreground: oklch(0.216 0.006 56.043);
-  --muted: oklch(0.97 0.001 106.424);
-  --muted-foreground: oklch(0.553 0.013 58.071);
-  --accent: oklch(0.97 0.001 106.424);
-  --accent-foreground: oklch(0.216 0.006 56.043);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.923 0.003 48.717);
-  --input: oklch(0.923 0.003 48.717);
-  --ring: oklch(0.709 0.01 56.259);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0.001 106.423);
-  --sidebar-foreground: oklch(0.147 0.004 49.25);
-  --sidebar-primary: oklch(0.216 0.006 56.043);
-  --sidebar-primary-foreground: oklch(0.985 0.001 106.423);
-  --sidebar-accent: oklch(0.97 0.001 106.424);
-  --sidebar-accent-foreground: oklch(0.216 0.006 56.043);
-  --sidebar-border: oklch(0.923 0.003 48.717);
-  --sidebar-ring: oklch(0.709 0.01 56.259);
+  --radius: 0.5rem;
+  --background: #ebdfbd;
+  --foreground: #2e2013;
+  --card: #f3e8c8;
+  --card-foreground: #2e2013;
+  --popover: #f6efd6;
+  --popover-foreground: #2e2013;
+  --primary: #7a1f1f;
+  --primary-foreground: #f3e8c8;
+  --secondary: #d9c896;
+  --secondary-foreground: #2e2013;
+  --muted: #ddcd9a;
+  --muted-foreground: #5c4a30;
+  --accent: #e2d19c;
+  --accent-foreground: #2e2013;
+  --destructive: #9a2c1d;
+  --border: #a9895a80;
+  --input: #a9895a80;
+  --ring: #b3902f;
+  --chart-1: #7a1f1f;
+  --chart-2: #2f5233;
+  --chart-3: #b3902f;
+  --chart-4: #445e8c;
+  --chart-5: #6b3f2a;
+  --sidebar: #f3e8c8;
+  --sidebar-foreground: #2e2013;
+  --sidebar-primary: #7a1f1f;
+  --sidebar-primary-foreground: #f3e8c8;
+  --sidebar-accent: #e2d19c;
+  --sidebar-accent-foreground: #2e2013;
+  --sidebar-border: #a9895a80;
+  --sidebar-ring: #b3902f;
 }
 
 .dark {
-  --background: oklch(0.147 0.004 49.25);
-  --foreground: oklch(0.985 0.001 106.423);
-  --card: oklch(0.216 0.006 56.043);
-  --card-foreground: oklch(0.985 0.001 106.423);
-  --popover: oklch(0.216 0.006 56.043);
-  --popover-foreground: oklch(0.985 0.001 106.423);
-  --primary: oklch(0.923 0.003 48.717);
-  --primary-foreground: oklch(0.216 0.006 56.043);
-  --secondary: oklch(0.268 0.007 34.298);
-  --secondary-foreground: oklch(0.985 0.001 106.423);
-  --muted: oklch(0.268 0.007 34.298);
-  --muted-foreground: oklch(0.709 0.01 56.259);
-  --accent: oklch(0.268 0.007 34.298);
-  --accent-foreground: oklch(0.985 0.001 106.423);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.553 0.013 58.071);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.216 0.006 56.043);
-  --sidebar-foreground: oklch(0.985 0.001 106.423);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0.001 106.423);
-  --sidebar-accent: oklch(0.268 0.007 34.298);
-  --sidebar-accent-foreground: oklch(0.985 0.001 106.423);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.553 0.013 58.071);
+  --background: #1c150d;
+  --foreground: #e8dbb1;
+  --card: #241b10;
+  --card-foreground: #e8dbb1;
+  --popover: #241b10;
+  --popover-foreground: #e8dbb1;
+  --primary: #b3382a;
+  --primary-foreground: #f3e8c8;
+  --secondary: #40311d;
+  --secondary-foreground: #e8dbb1;
+  --muted: #2c2114;
+  --muted-foreground: #b7a377;
+  --accent: #3a2c1a;
+  --accent-foreground: #e8dbb1;
+  --destructive: #c23b28;
+  --border: #b3902f40;
+  --input: #b3902f40;
+  --ring: #b3902f;
+  --chart-1: #b3382a;
+  --chart-2: #4f7a56;
+  --chart-3: #cba43e;
+  --chart-4: #6d89ba;
+  --chart-5: #9a6647;
+  --sidebar: #241b10;
+  --sidebar-foreground: #e8dbb1;
+  --sidebar-primary: #b3382a;
+  --sidebar-primary-foreground: #f3e8c8;
+  --sidebar-accent: #3a2c1a;
+  --sidebar-accent-foreground: #e8dbb1;
+  --sidebar-border: #b3902f40;
+  --sidebar-ring: #b3902f;
 }
 
 @layer base {
@@ -142,6 +190,135 @@ button {
   }
   body {
     @apply bg-background text-foreground;
+    min-height: 100vh;
+    background-attachment: fixed;
+    background-image:
+      radial-gradient(
+        ellipse 60% 40% at 15% 10%,
+        rgba(122, 31, 31, 0.05),
+        transparent 60%
+      ),
+      radial-gradient(
+        ellipse 50% 40% at 85% 20%,
+        rgba(91, 66, 32, 0.09),
+        transparent 55%
+      ),
+      radial-gradient(ellipse 60% 50% at 20% 85%, rgba(91, 66, 32, 0.1), transparent 60%),
+      radial-gradient(
+        ellipse 55% 45% at 90% 90%,
+        rgba(122, 31, 31, 0.06),
+        transparent 55%
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgba(91, 66, 32, 0.025) 0px,
+        transparent 1px,
+        transparent 3px
+      ),
+      radial-gradient(
+        ellipse 120% 100% at 50% 50%,
+        transparent 55%,
+        rgba(30, 20, 10, 0.22) 140%
+      );
+    background-size: cover;
+  }
+
+  /* Native form controls that aren't shadcn components still get a consistent look. */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not(
+      [type='file']
+    ):not([type='color']):not([type='image']),
+  select,
+  textarea {
+    @apply h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs outline-none transition-[color,box-shadow] md:text-sm;
+  }
+  select {
+    @apply h-9;
+  }
+  textarea {
+    @apply h-auto;
+  }
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not(
+      [type='file']
+    ):not([type='color']):not([type='image']):focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    @apply border-ring ring-[3px] ring-ring/50;
+  }
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not(
+      [type='file']
+    ):not([type='color']):not([type='image']):disabled,
+  select:disabled,
+  textarea:disabled {
+    @apply pointer-events-none opacity-50;
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    @apply size-4 accent-primary;
+  }
+  label {
+    @apply mb-1 block text-sm font-medium;
+  }
+  fieldset {
+    @apply mb-4 rounded-md border border-border p-3;
+  }
+  legend {
+    @apply px-1 text-sm font-bold;
+  }
+
+  /* Buttons and other interactive controls always show a pointer cursor. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+  button:disabled,
+  [role='button'][aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+}
+
+@layer components {
+  /* Leather book-cover backdrop used by the auth screens (login/create-account/forgot-password). */
+  .login-screen-container {
+    background-color: #3a1414;
+    background-image:
+      radial-gradient(
+        ellipse 70% 50% at 50% 0%,
+        rgba(179, 56, 42, 0.35),
+        transparent 60%
+      ),
+      radial-gradient(ellipse 90% 70% at 50% 100%, rgba(0, 0, 0, 0.45), transparent 65%),
+      repeating-linear-gradient(
+        45deg,
+        rgba(0, 0, 0, 0.06) 0px,
+        transparent 2px,
+        transparent 6px
+      ),
+      linear-gradient(180deg, #4a1a1a, #2b0f0f);
+    background-size: cover;
+  }
+
+  /* A page of the book: bounded width, parchment card, worn-edge shadow. */
+  .page-shell {
+    @apply mx-auto w-full max-w-xl px-3 sm:px-4;
+  }
+
+  .parchment-card {
+    @apply rounded-lg border border-border bg-card text-card-foreground p-3 shadow-[0_1px_3px_rgba(46,32,19,0.25),inset_0_0_18px_rgba(122,31,31,0.06)];
+  }
+
+  /* Ornamental rule used under section headings for a torn-page divider look. */
+  .torn-divider {
+    height: 4px;
+    margin: 0.35rem 0 0.75rem;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--primary) 15%,
+      var(--primary) 85%,
+      transparent
+    );
+    filter: url(#paperTear);
+    opacity: 0.75;
   }
 }
 
@@ -153,9 +330,4 @@ button {
 @utility scripty {
   font-family: 'EB Garamond', serif;
   /* font-weight: 700; */
-}
-
-.login-screen-container {
-  background-image: url('../assets/login-bg.jpg');
-  background-size: cover;
 }

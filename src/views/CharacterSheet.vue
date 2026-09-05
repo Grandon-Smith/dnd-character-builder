@@ -97,7 +97,7 @@
 <template>
   <div class="character-sheet-container" v-if="characterData">
     <NavHeader :headerText="characterData.name" />
-    <div class="stats-sections-container">
+    <div class="page-shell stats-sections-container">
       <CharacterHeading
         :characterData="characterData"
         :avatarSrc="avatarSrc"
@@ -112,7 +112,9 @@
         :isSaving="characterStore.isFetching"
         @save-hit-points="onSaveHitPoints"
       />
-      <p v-if="hitPointsError" class="hit-points-error">{{ hitPointsError }}</p>
+      <p v-if="hitPointsError" class="text-destructive hit-points-error">
+        {{ hitPointsError }}
+      </p>
       <BaseStats :charData="characterData" />
       <AbilityScoresTable
         infoHeader="Ability Scores"
@@ -122,10 +124,12 @@
         :isSaving="characterStore.isFetching"
         @save-ability-scores="onSaveAbilityScores"
       />
-      <p v-if="abilityScoresError" class="ability-score-error">
+      <p v-if="abilityScoresError" class="text-destructive ability-score-error">
         {{ abilityScoresError }}
       </p>
-      <p v-if="referenceError" class="ability-score-error">{{ referenceError }}</p>
+      <p v-if="referenceError" class="text-destructive ability-score-error">
+        {{ referenceError }}
+      </p>
       <SkillsTable
         infoHeader="Skills"
         :characterLevel="characterData.level"
@@ -144,15 +148,15 @@
 
 <style scoped lang="scss">
   .character-sheet-container {
-    background-image: url('../assets/login-bg.jpg');
-    background-size: cover;
     width: 100%;
+    min-height: 100vh;
+    padding-bottom: 2rem;
   }
 
   .stats-sections-container {
     display: grid;
     grid-template-columns: 1fr;
-    padding: 0.5rem 0.25rem;
+    padding: 0.75rem 0;
 
     & > * {
       min-width: 0;
@@ -161,12 +165,10 @@
   }
 
   .ability-score-error {
-    color: #b00020;
     margin: -1rem 0.5rem 0.5rem 0.5rem;
   }
 
   .hit-points-error {
-    color: #b00020;
     margin: -1rem 0.5rem 0.5rem 0.5rem;
   }
 </style>

@@ -1,4 +1,6 @@
 <script setup>
+  import { Button } from '@/components/ui/button';
+
   const props = defineProps({
     character: {
       type: Object,
@@ -72,19 +74,20 @@
           required
         />
 
-        <button
+        <Button
           :disabled="isSubmitting"
-          class="btn-1"
+          variant="outline"
+          size="sm"
           type="button"
           @click="removeClass(index)"
         >
           Remove
-        </button>
+        </Button>
       </div>
 
-      <button :disabled="isSubmitting" class="btn-1" type="button" @click="addClass">
+      <Button :disabled="isSubmitting" variant="outline" type="button" @click="addClass">
         Add Class
-      </button>
+      </Button>
     </div>
   </fieldset>
 </template>

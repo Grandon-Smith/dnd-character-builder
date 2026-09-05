@@ -183,7 +183,7 @@
   }
 
   .health-bar-wrapper {
-    background-color: rgb(132, 0, 0);
+    background-color: color-mix(in oklch, var(--destructive) 55%, black);
     position: relative;
     height: 1.75rem;
     width: 100%;
@@ -191,7 +191,7 @@
     overflow: hidden;
 
     .current-health-bar {
-      background-color: rgb(255, 64, 64);
+      background-color: var(--destructive);
       height: 100%;
       transition: width 0.15s ease;
     }
@@ -247,7 +247,7 @@
     height: 0.8rem;
     border-radius: 50%;
     background: #fff;
-    border: 2px solid rgb(255, 64, 64);
+    border: 2px solid var(--destructive);
     transform: translateX(-50%);
     cursor: grab;
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);

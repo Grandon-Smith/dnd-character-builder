@@ -62,45 +62,53 @@
 </script>
 
 <template>
-  <nav class="flex bg-[#ffffff54] items-center p-2 relative">
+  <nav
+    class="flex items-center p-2 relative sticky top-0 z-20 text-primary-foreground shadow-md nav-leather"
+  >
     <div class="float-nav-container relative">
-      <button aria-label="navigation menu" class="nav-btn" @click="toggleFloatingNav">
+      <button
+        aria-label="navigation menu"
+        class="nav-btn text-primary-foreground"
+        @click="toggleFloatingNav"
+      >
         <div class="nav-btn-line"></div>
         <div class="nav-btn-line"></div>
         <div class="nav-btn-line"></div>
       </button>
 
       <ul
-        class="floating-nav absolute top-full left-0 z-10 bg-[#e7e7e7] border border-[var(--clr-grey-1)]"
+        class="floating-nav absolute top-full left-0 z-10 bg-popover text-popover-foreground border border-border rounded-md shadow-md overflow-hidden"
         v-if="showFloatNav"
       >
         <li v-for="link in floatingNavOptions" :key="link.path">
           <router-link
             :to="link.path"
-            class="block whitespace-nowrap border-b border-[var(--clr-grey-1)] p-1 px-4 hover:bg-[#fce4f1]"
+            class="block whitespace-nowrap border-b border-border p-2 px-4 hover:bg-accent hover:text-accent-foreground"
             @click.prevent="handleNavClick(link)"
             >{{ link.text }}</router-link
           >
         </li>
       </ul>
     </div>
-    <h1 class="text-2xl font-black uppercase w-full text-center">
+    <h1 class="nav-title text-xl sm:text-2xl font-black uppercase w-full text-center">
       {{ headerText }}
     </h1>
   </nav>
 </template>
 
 <style scoped>
-  nav h1::before {
-    background-color: var(--clr-red-1);
-    border-radius: 100% 100% 100% 100%;
+  .nav-leather {
+    background: linear-gradient(180deg, #8a2424, #6b1818);
+    border-bottom: 2px solid var(--ring);
+  }
+
+  .nav-title::after {
+    background-color: var(--ring);
     content: '';
-    width: 90%;
-    height: 0.35rem;
-    position: absolute;
-    bottom: -0.25rem;
-    right: 5%;
     display: block;
+    width: 40%;
+    height: 2px;
+    margin: 0.2rem auto 0;
   }
 
   .nav-btn {
@@ -117,11 +125,6 @@
   .nav-btn-line {
     height: 2px;
     width: 100%;
-    background-color: var(--clr-black-1);
-  }
-
-  .floating-nav li a:hover,
-  .floating-nav li a:focus {
-    background-color: #fce4f1;
+    background-color: currentColor;
   }
 </style>

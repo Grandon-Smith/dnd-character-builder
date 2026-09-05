@@ -37,24 +37,21 @@
 </script>
 
 <template>
-  <section class="info-block-container">
+  <section class="info-block-container parchment-card">
     <h2>{{ infoHeader }}</h2>
-    <div class="skills-table-wrapper">
-      <table class="skills-table">
-        <thead>
-          <tr>
-            <th>Skill Name</th>
-            <th>Bonus</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="skill in referenceStore.skills" :key="skill.key">
-            <td>{{ skill.name }}</td>
-            <td>{{ calcSkillBonus(skill.ability, skill.name) }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <div class="torn-divider" aria-hidden="true"></div>
+    <ul class="skills-grid">
+      <li
+        v-for="skill in referenceStore.skills"
+        :key="skill.key"
+        class="skill-row"
+        :class="{ 'is-proficient': skillProfs?.includes(skill.name) }"
+      >
+        <span class="skill-dot" aria-hidden="true"></span>
+        <span class="skill-name">{{ skill.name }}</span>
+        <span class="skill-bonus">{{ calcSkillBonus(skill.ability, skill.name) }}</span>
+      </li>
+    </ul>
   </section>
 </template>
 
@@ -63,33 +60,52 @@
     position: relative;
   }
 
-  .skills-table-wrapper {
-    overflow-x: auto;
+  .skills-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0 1rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
 
-    .skills-table {
-      text-align: center;
-      border-spacing: 0.5rem;
-      min-width: 300px; // or whatever width triggers overflow
-      width: 100%;
+  .skill-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.15rem;
+    border-bottom: 1px dotted var(--border);
+  }
 
-      & td,
-      th {
-        padding: 0.25rem 0.5rem;
-        text-transform: capitalize;
-      }
+  .skill-dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    border: 1.5px solid var(--muted-foreground);
+    flex-shrink: 0;
+  }
 
-      & td:first-of-type {
-        background-color: #dddddd;
-      }
+  .is-proficient .skill-dot {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
 
-      & td:not(:first-of-type) {
-        background-color: #fff;
-      }
+  .skill-name {
+    flex: 1;
+    text-transform: capitalize;
+    min-width: 0;
+  }
 
-      & tr > td:first-of-type,
-      tr > th:first-of-type {
-        text-align: right;
-      }
+  .skill-bonus {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    min-width: 2rem;
+    text-align: right;
+  }
+
+  @media only screen and (min-width: 400px) {
+    .skills-grid {
+      grid-template-columns: 1fr 1fr;
     }
   }
 </style>

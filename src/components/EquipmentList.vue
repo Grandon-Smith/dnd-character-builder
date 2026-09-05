@@ -2,6 +2,7 @@
   import { computed, ref } from 'vue';
   import { useCharacterStore } from '../store/characterStore.js';
   import { useReferenceStore } from '../store/referenceStore.js';
+  import { Button } from '@/components/ui/button';
 
   const props = defineProps({
     characterData: {
@@ -284,101 +285,112 @@
   }
 </script>
 <template>
-  <div class="equipment-container">
+  <div class="equipment-container parchment-card">
     <div class="table-header-row">
       <h2>Equipment</h2>
-      <button class="btn-1" :disabled="isSaving" @click="openAddModal">Add Item</button>
+      <Button :disabled="isSaving" @click="openAddModal">Add Item</Button>
     </div>
+    <div class="torn-divider" aria-hidden="true"></div>
 
-    <p v-if="saveError" class="save-error">{{ saveError }}</p>
+    <p v-if="saveError" class="text-destructive mb-2">{{ saveError }}</p>
 
-    <table class="equipment-table">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Type</th>
-          <th>Weight</th>
-          <th>Equipped</th>
-          <th>Attunement</th>
-          <th>Details</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="item in ownedItems" :key="item.id">
-          <td>{{ item.name }}</td>
-          <td>{{ item.category }}</td>
-          <td>{{ item.weight || '-' }} lb</td>
-          <td>
-            <span v-if="itemIsEquipped(item.id)">
-              Equipped
-              {{
-                equippedByItemKey.get(item.id)?.slot
-                  ? `(${equippedByItemKey.get(item.id)?.slot})`
-                  : ''
-              }}
-            </span>
-            <span v-else>Not equipped</span>
-          </td>
-          <td>
-            <span v-if="!item.requiresAttunement">N/A</span>
-            <span v-else>{{
-              equippedByItemKey.get(item.id)?.attuned ? 'Attuned' : 'Not attuned'
-            }}</span>
-          </td>
-          <td>
-            <details>
-              <summary>Properties</summary>
-              <p>{{ item.details || 'No additional details.' }}</p>
-            </details>
-          </td>
-          <td>
-            <button
-              v-if="!itemIsEquipped(item.id)"
-              class="remove-btn"
-              :disabled="isSaving"
-              @click="equipItem(item.id)"
-            >
-              Equip
-            </button>
-            <button
-              v-else
-              class="remove-btn"
-              :disabled="isSaving"
-              @click="unequipItem(item.id)"
-            >
-              Unequip
-            </button>
-            <button
-              v-if="item.requiresAttunement && itemIsEquipped(item.id)"
-              class="remove-btn"
-              :disabled="isSaving"
-              @click="toggleAttuned(item.id)"
-            >
-              {{ equippedByItemKey.get(item.id)?.attuned ? 'Unattune' : 'Attune' }}
-            </button>
-            <button class="remove-btn" :disabled="isSaving" @click="removeItem(item.id)">
-              Remove
-            </button>
-          </td>
-        </tr>
-        <tr v-if="!ownedItems.length">
-          <td colspan="7" class="empty-state">No equipment added yet.</td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="equipment-table-wrapper">
+      <table class="equipment-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Weight</th>
+            <th>Equipped</th>
+            <th>Attunement</th>
+            <th>Details</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="item in ownedItems" :key="item.id">
+            <td>{{ item.name }}</td>
+            <td>{{ item.category }}</td>
+            <td>{{ item.weight || '-' }} lb</td>
+            <td>
+              <span v-if="itemIsEquipped(item.id)">
+                Equipped
+                {{
+                  equippedByItemKey.get(item.id)?.slot
+                    ? `(${equippedByItemKey.get(item.id)?.slot})`
+                    : ''
+                }}
+              </span>
+              <span v-else>Not equipped</span>
+            </td>
+            <td>
+              <span v-if="!item.requiresAttunement">N/A</span>
+              <span v-else>{{
+                equippedByItemKey.get(item.id)?.attuned ? 'Attuned' : 'Not attuned'
+              }}</span>
+            </td>
+            <td>
+              <details>
+                <summary>Properties</summary>
+                <p>{{ item.details || 'No additional details.' }}</p>
+              </details>
+            </td>
+            <td class="actions-cell">
+              <Button
+                v-if="!itemIsEquipped(item.id)"
+                variant="outline"
+                size="sm"
+                :disabled="isSaving"
+                @click="equipItem(item.id)"
+              >
+                Equip
+              </Button>
+              <Button
+                v-else
+                variant="outline"
+                size="sm"
+                :disabled="isSaving"
+                @click="unequipItem(item.id)"
+              >
+                Unequip
+              </Button>
+              <Button
+                v-if="item.requiresAttunement && itemIsEquipped(item.id)"
+                variant="outline"
+                size="sm"
+                :disabled="isSaving"
+                @click="toggleAttuned(item.id)"
+              >
+                {{ equippedByItemKey.get(item.id)?.attuned ? 'Unattune' : 'Attune' }}
+              </Button>
+              <Button
+                variant="destructive"
+                size="sm"
+                :disabled="isSaving"
+                @click="removeItem(item.id)"
+              >
+                Remove
+              </Button>
+            </td>
+          </tr>
+          <tr v-if="!ownedItems.length">
+            <td colspan="7" class="empty-state">No equipment added yet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <p class="total-weight"><strong>Total Weight:</strong> {{ totalWeight }} lb</p>
     <p class="total-weight"><strong>Attuned:</strong> {{ attunedCount }}/3</p>
 
     <div v-if="isAddModalOpen" class="modal-backdrop" @click.self="closeAddModal">
-      <div class="modal-panel">
+      <div class="modal-panel bg-card text-card-foreground border border-border">
         <div class="modal-header">
-          <h3>Add Equipment</h3>
-          <button class="close-btn" @click="closeAddModal">Close</button>
+          <h3 class="font-bold">Add Equipment</h3>
+          <Button variant="ghost" size="sm" @click="closeAddModal">Close</Button>
         </div>
 
-        <p v-if="searchError" class="save-error">{{ searchError }}</p>
+        <p v-if="searchError" class="text-destructive mb-2">{{ searchError }}</p>
 
         <input
           v-model="searchQuery"
@@ -390,7 +402,11 @@
 
         <ul class="search-results">
           <li v-for="result in filteredSearchResults" :key="result.id">
-            <button class="search-result-btn" @click="addItem(result.id)">
+            <button
+              type="button"
+              class="search-result-btn hover:bg-accent hover:text-accent-foreground"
+              @click="addItem(result.id)"
+            >
               <span>{{ result.name }}</span>
               <span class="result-meta">{{ result.category }}</span>
             </button>
@@ -411,7 +427,10 @@
   .equipment-container {
     max-width: 100%;
     margin: auto;
-    overflow: auto;
+  }
+
+  .equipment-table-wrapper {
+    overflow-x: auto;
   }
 
   .table-header-row {
@@ -422,34 +441,32 @@
     margin-bottom: 0.75rem;
   }
 
-  .save-error {
-    color: #b00020;
-    margin-bottom: 0.5rem;
-  }
-
-  .remove-btn {
-    text-decoration: underline;
+  .actions-cell {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
   }
 
   .equipment-table {
     width: 100%;
+    min-width: 640px;
     border-collapse: collapse;
   }
 
   .equipment-table th,
   .equipment-table td {
-    border: 1px solid #ccc;
+    border: 1px solid var(--border);
     padding: 8px;
     vertical-align: top;
   }
 
   .equipment-table th {
-    background-color: #f0f0f0;
+    background-color: var(--muted);
   }
 
   .empty-state {
     text-align: center;
-    color: #666;
+    color: var(--muted-foreground);
   }
 
   .modal-backdrop {
@@ -464,7 +481,6 @@
 
   .modal-panel {
     width: min(36rem, 100%);
-    background: #fff;
     border-radius: 0.5rem;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
     padding: 1rem;
@@ -477,14 +493,8 @@
     margin-bottom: 0.75rem;
   }
 
-  .close-btn {
-    text-decoration: underline;
-  }
-
   .search-input {
     width: 100%;
-    border: 1px solid #ccc;
-    padding: 0.5rem 0.65rem;
     margin-bottom: 0.75rem;
   }
 
@@ -494,7 +504,7 @@
     padding: 0;
     max-height: 14rem;
     overflow: auto;
-    border: 1px solid #ddd;
+    border: 1px solid var(--border);
     border-radius: 0.4rem;
   }
 
@@ -504,27 +514,18 @@
     justify-content: space-between;
     text-align: left;
     padding: 0.5rem 0.65rem;
-    border-bottom: 1px solid #eee;
-  }
-
-  .search-result-btn:hover,
-  .search-result-btn:focus {
-    background: #f4f8ff;
+    border-bottom: 1px solid var(--border);
   }
 
   .result-meta {
-    color: #666;
+    color: var(--muted-foreground);
     font-size: 0.9em;
     margin-left: 0.75rem;
   }
 
   .empty-search {
     padding: 0.65rem;
-    color: #666;
-  }
-
-  .center {
-    text-align: center;
+    color: var(--muted-foreground);
   }
 
   .total-weight {

@@ -1,6 +1,7 @@
 <script setup>
   import { computed, onMounted, ref, toRaw, watch } from 'vue';
   import { useReferenceStore } from '../store/referenceStore.js';
+  import { Button } from '@/components/ui/button';
   import NavHeader from './NavHeader.vue';
   import { createSquareAvatarDataUrl } from '../utils/image.js';
   import DefiningTraitsSection from './character-form/DefiningTraitsSection.vue';
@@ -322,36 +323,9 @@
         :isSubmitting="isSubmitting"
       />
 
-      <button :disabled="isSubmitting" type="submit" class="btn-1">
+      <Button :disabled="isSubmitting" type="submit">
         {{ submitLabel }}
-      </button>
+      </Button>
     </form>
   </div>
 </template>
-
-<style lang="scss">
-  input,
-  select {
-    padding: 0.25rem;
-    margin: 0.5rem;
-  }
-
-  .avatar-error {
-    color: #b00020;
-    margin: 0.5rem;
-  }
-
-  .avatar-preview-wrapper {
-    width: 10rem;
-    aspect-ratio: 1 / 1;
-    margin: 0.5rem;
-    border: 1px solid #aaa;
-    overflow: hidden;
-  }
-
-  .avatar-preview {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-</style>

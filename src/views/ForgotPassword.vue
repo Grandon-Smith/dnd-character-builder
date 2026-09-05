@@ -1,16 +1,23 @@
 <script setup>
   import { computed, ref } from 'vue';
   import { useRouter } from 'vue-router';
-  import TextInput from '../components/TextInput.vue';
+  import { Field, FieldError, FieldGroup, FieldSet } from '@/components/ui/field';
+  import { Input } from '@/components/ui/input';
+  import { Button } from '@/components/ui/button';
   import { validateEmail } from '../utils.js';
   import { useAuthStore } from '../store/authStore.js';
+  import {
+    createAuthField,
+    checkPassword,
+    clearFieldError,
+  } from '../composables/useAuthForm.js';
 
   const router = useRouter();
   const authStore = useAuthStore();
 
-  const usernameInput = ref({ textVal: '', hasError: false, errorMsg: '' });
-  const emailInput = ref({ textVal: '', hasError: false, errorMsg: '' });
-  const passwordInput = ref({ textVal: '', hasError: false, errorMsg: '' });
+  const usernameInput = createAuthField();
+  const emailInput = createAuthField();
+  const passwordInput = createAuthField();
 
   const identityVerified = ref(false);
   const successMsg = ref('');
@@ -19,43 +26,18 @@
     () => !!usernameInput.value.textVal.trim() && !!emailInput.value.textVal.trim(),
   );
 
-  function clearFieldError(fieldRef) {
-    fieldRef.value.hasError = false;
-    fieldRef.value.errorMsg = '';
-  }
-
-  function setTextInputValue(inputField, e) {
-    const fields = {
-      usernameInput,
-      emailInput,
-      passwordInput,
-    };
-
-    const target = fields[inputField]?.value;
-
-    if (!target) {
-      return;
-    }
-
-    target.textVal = e.target.value;
-
-    if (target.hasError) {
-      target.hasError = false;
-      target.errorMsg = '';
-    }
-
-    successMsg.value = '';
-    authStore.setErrorMsg('');
-  }
-
-  function validateIdentityInputs() {
-    clearFieldError(usernameInput);
-    clearFieldError(emailInput);
-
+  function checkUsername() {
     if (!usernameInput.value.textVal.trim()) {
       usernameInput.value.hasError = true;
       usernameInput.value.errorMsg = 'Please enter your username';
     }
+  }
+
+  function validateIdentityInputs() {
+    clearFieldError(usernameInput.value, authStore);
+    clearFieldError(emailInput.value, authStore);
+
+    checkUsername();
 
     if (!emailInput.value.textVal.trim()) {
       emailInput.value.hasError = true;
@@ -69,15 +51,8 @@
   }
 
   function validatePasswordInput() {
-    clearFieldError(passwordInput);
-
-    if (!passwordInput.value.textVal.length) {
-      passwordInput.value.hasError = true;
-      passwordInput.value.errorMsg = 'Please enter a new password';
-    } else if (passwordInput.value.textVal.length < 8) {
-      passwordInput.value.hasError = true;
-      passwordInput.value.errorMsg = 'Password must be at least 8 characters';
-    }
+    clearFieldError(passwordInput.value, authStore);
+    checkPassword(passwordInput);
 
     return !passwordInput.value.hasError;
   }
@@ -131,118 +106,98 @@
 </script>
 
 <template>
-  <div class="forgot-password-screen-container">
-    <h1>Forgot Password</h1>
-    <form @submit.prevent="identityVerified ? resetPassword() : verifyIdentity()">
-      <TextInput
-        :errorMsg="usernameInput.errorMsg"
-        :hasError="usernameInput.hasError"
-        inputId="forgot-username"
-        labelText="Username"
-        :showLabel="false"
-        placeHolder="Username"
-        :textInput="usernameInput.textVal"
-        v-on:emitTextInput="(e) => setTextInputValue('usernameInput', e)"
-      />
+  <div
+    class="login-screen-container flex flex-col items-center min-h-screen justify-center p-4"
+  >
+    <div class="parchment-card w-full max-w-sm p-6">
+      <form @submit.prevent="identityVerified ? resetPassword() : verifyIdentity()">
+        <h1 class="text-3xl sm:text-4xl font-extrabold mb-6 text-center text-primary">
+          Forgot Password
+        </h1>
+        <div class="w-full mb-6">
+          <FieldSet>
+            <FieldGroup>
+              <Field>
+                <Input
+                  class="w-full bg-white"
+                  id="forgot-username"
+                  type="text"
+                  placeholder="Username"
+                  v-model="usernameInput.textVal"
+                  @input="clearFieldError(usernameInput, authStore)"
+                />
+                <FieldError v-if="usernameInput.hasError">{{
+                  usernameInput.errorMsg
+                }}</FieldError>
+              </Field>
+              <Field>
+                <Input
+                  class="w-full bg-white"
+                  id="forgot-email"
+                  type="email"
+                  placeholder="Example@email.com"
+                  v-model="emailInput.textVal"
+                  @input="clearFieldError(emailInput, authStore)"
+                />
+                <FieldError v-if="emailInput.hasError">{{
+                  emailInput.errorMsg
+                }}</FieldError>
+              </Field>
+              <Field v-if="identityVerified">
+                <Input
+                  class="w-full bg-white"
+                  id="forgot-password"
+                  type="password"
+                  placeholder="New password"
+                  v-model="passwordInput.textVal"
+                  @input="clearFieldError(passwordInput, authStore)"
+                />
+                <FieldError v-if="passwordInput.hasError">{{
+                  passwordInput.errorMsg
+                }}</FieldError>
+              </Field>
+            </FieldGroup>
+          </FieldSet>
+          <p
+            v-if="authStore.errorMsg && authStore.errorMsg.length"
+            class="auth-alert mt-4"
+          >
+            {{ authStore.errorMsg }}
+          </p>
+          <p v-if="successMsg" class="success-msg mt-4">{{ successMsg }}</p>
+        </div>
 
-      <TextInput
-        :errorMsg="emailInput.errorMsg"
-        :hasError="emailInput.hasError"
-        inputId="forgot-email"
-        labelText="Email"
-        :showLabel="false"
-        placeHolder="Example@email.com"
-        :textInput="emailInput.textVal"
-        v-on:emitTextInput="(e) => setTextInputValue('emailInput', e)"
-      />
+        <Button
+          :disabled="authStore.isFetching || (!identityVerified && !canSubmitIdentity)"
+          type="submit"
+          class="mx-auto w-full"
+        >
+          {{ identityVerified ? 'Update Password' : 'Verify Account' }}
+        </Button>
 
-      <TextInput
-        v-if="identityVerified"
-        :errorMsg="passwordInput.errorMsg"
-        :hasError="passwordInput.hasError"
-        inputId="forgot-password"
-        inputType="password"
-        labelText="New Password"
-        :showLabel="false"
-        placeHolder="New password"
-        :textInput="passwordInput.textVal"
-        v-on:emitTextInput="(e) => setTextInputValue('passwordInput', e)"
-      />
-
-      <p v-if="authStore.errorMsg && authStore.errorMsg.length">
-        {{ authStore.errorMsg }}
-      </p>
-      <p v-if="successMsg" class="success-msg">{{ successMsg }}</p>
-
-      <button
-        :disabled="authStore.isFetching || (!identityVerified && !canSubmitIdentity)"
-        class="forgot-submit-btn btn-1"
-        type="submit"
-      >
-        {{ identityVerified ? 'Update Password' : 'Verify Account' }}
-      </button>
-
-      <p class="forgot-pass">
-        Remembered your password?
-        <router-link to="/login">Log in</router-link>
-      </p>
-    </form>
+        <p class="forgot-pass mt-4 text-center">
+          Remembered your password?
+          <router-link class="underline" to="/login">Log in</router-link>
+        </p>
+      </form>
+    </div>
   </div>
 </template>
 
 <style scoped>
-  .forgot-password-screen-container {
-    background-image: url('../assets/login-bg.jpg');
-    background-size: cover;
-    height: 100%;
-    padding: 20% 0 0 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    overflow: auto;
-  }
-
-  .forgot-password-screen-container h1 {
-    font-weight: 800;
+  .success-msg {
+    color: var(--chart-2);
+    font-weight: 600;
     text-align: center;
   }
 
-  form {
-    width: 100%;
-    max-width: 25em;
-    padding: 0 1.5em;
-    margin: 2em 0;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .forgot-submit-btn {
-    border-radius: 0.3rem;
-    width: 11em;
-    margin: 2rem auto 1rem auto;
-  }
-
-  .secondary-btn {
-    width: 10em;
-    margin: 0 auto;
-  }
-
-  .success-msg {
-    color: #0a5c22;
-    font-weight: 600;
-  }
-
-  .forgot-pass {
-    margin-bottom: 1rem;
-  }
-
-  @media only screen and (min-width: 350px) {
-    .forgot-password-screen-container {
-      padding: 20% 1.5rem 0 1.5rem;
-    }
-
-    form {
-      padding: 0 2rem;
-    }
+  .auth-alert {
+    background: color-mix(in oklch, var(--destructive) 12%, var(--card));
+    border: 1px solid var(--destructive);
+    color: var(--destructive);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+    text-align: center;
   }
 </style>

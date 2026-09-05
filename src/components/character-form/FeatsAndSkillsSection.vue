@@ -1,4 +1,6 @@
 <script setup>
+  import { Button } from '@/components/ui/button';
+
   const props = defineProps({
     character: {
       type: Object,
@@ -58,19 +60,20 @@
           {{ featOption.name }}
         </option>
       </select>
-      <button
+      <Button
         :disabled="isSubmitting"
-        class="btn-1"
+        variant="outline"
+        size="sm"
         type="button"
         @click="removeFeat(index)"
       >
         Remove
-      </button>
+      </Button>
     </div>
 
-    <button :disabled="isSubmitting" class="btn-1" type="button" @click="addFeat">
+    <Button :disabled="isSubmitting" variant="outline" type="button" @click="addFeat">
       Add Feat
-    </button>
+    </Button>
   </fieldset>
 
   <fieldset>

@@ -1,6 +1,7 @@
 <script setup>
   import { computed, ref } from 'vue';
   import { ASSET_BASE_URL } from '../services/characters.js';
+  import { Button } from '@/components/ui/button';
   import ConfirmPopover from './ConfirmPopover.vue';
 
   const props = defineProps({
@@ -47,24 +48,27 @@
 <template>
   <article class="card-shell">
     <div class="card-actions" @click.stop>
-      <button
+      <Button
         type="button"
-        class="menu-btn"
+        variant="outline"
+        size="icon-sm"
+        class="rounded-full"
         :disabled="busy"
         aria-label="Character actions"
         @click="toggleMenu"
       >
         ...
-      </button>
+      </Button>
       <div v-if="showMenu" class="dropdown-menu">
-        <button
+        <Button
           type="button"
-          class="dropdown-item"
+          variant="ghost"
+          class="dropdown-item w-full justify-start text-destructive hover:text-destructive"
           :disabled="busy"
           @click="openDeleteConfirm"
         >
           Delete
-        </button>
+        </Button>
       </div>
     </div>
 
@@ -107,9 +111,9 @@
   }
 
   .character-container {
-    border: 1px solid var(--clr-black-1);
+    border: 1px solid var(--border);
     border-radius: 8px;
-    background-color: #ffffff;
+    background-color: var(--card);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -132,43 +136,22 @@
     z-index: 2;
   }
 
-  .menu-btn {
-    width: 2rem;
-    height: 2rem;
-    border-radius: 999px;
-    border: 1px solid #bdbdbd;
-    background-color: #fff;
-    line-height: 0;
-    font-size: 1.1rem;
-  }
-
   .dropdown-menu {
     position: absolute;
     top: 2.2rem;
     right: 0;
-    background: #fff;
-    border: 1px solid #bbb;
+    background: var(--popover);
+    border: 1px solid var(--border);
     border-radius: 0.35rem;
     min-width: 8rem;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
-  }
-
-  .dropdown-item {
-    width: 100%;
-    padding: 0.5rem 0.75rem;
-    text-align: left;
-    border: none;
-    background: transparent;
-  }
-
-  .dropdown-item:hover {
-    background-color: #f6eaea;
+    overflow: hidden;
   }
 
   .character-img-wrapper {
     width: 30%;
     aspect-ratio: 1/1;
-    background-color: pink;
+    background-color: var(--muted);
     overflow: hidden;
   }
 

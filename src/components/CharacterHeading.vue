@@ -79,7 +79,9 @@
         :disabled="props.isSaving"
         @change="onAvatarFileChange"
       />
-      <p v-if="props.avatarError" class="avatar-error">{{ props.avatarError }}</p>
+      <p v-if="props.avatarError" class="text-destructive avatar-error">
+        {{ props.avatarError }}
+      </p>
     </div>
   </section>
 </template>
@@ -93,10 +95,6 @@
 
   .avatar-controls {
     margin-bottom: 1rem;
-  }
-
-  .avatar-error {
-    color: #b00020;
   }
 
   @media only screen and (min-width: 600px) {

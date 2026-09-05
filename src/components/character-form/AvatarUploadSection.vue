@@ -27,9 +27,25 @@
       accept="image/png,image/jpeg,image/webp"
       @change="onAvatarSelected"
     />
-    <p v-if="avatarError" class="avatar-error">{{ avatarError }}</p>
+    <p v-if="avatarError" class="text-destructive">{{ avatarError }}</p>
     <div v-if="avatarPreviewUrl" class="avatar-preview-wrapper">
       <img :src="avatarPreviewUrl" alt="Avatar preview" class="avatar-preview" />
     </div>
   </fieldset>
 </template>
+
+<style scoped>
+  .avatar-preview-wrapper {
+    width: 10rem;
+    aspect-ratio: 1 / 1;
+    margin: 0.5rem;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .avatar-preview {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

@@ -112,7 +112,7 @@
 </script>
 
 <template>
-  <section class="info-block-container">
+  <section class="info-block-container parchment-card">
     <h2>{{ infoHeader }}</h2>
     <div class="attacks-table-wrapper">
       <table class="attacks-table">
@@ -156,11 +156,11 @@
         }
 
         & td:first-of-type {
-          background-color: #dddddd;
+          background-color: var(--muted);
         }
 
         & td:not(:first-of-type) {
-          background-color: #fff;
+          background-color: var(--card);
         }
 
         & tr > td:first-of-type,
