@@ -1,6 +1,7 @@
 import { createWebHistory, createRouter } from 'vue-router';
 import { useAuthStore } from '../store/authStore.js';
-import LoginAndCreateAcct from '../views/LoginAndCreateAcct.vue';
+import Login from '../views/Login.vue';
+import CreateAccount from '../views/CreateAccount.vue';
 import ForgotPassword from '../views/ForgotPassword.vue';
 import ChooseCharacter from '../views/ChooseCharacter.vue';
 import CreateCharacter from '../views/CreateCharacter.vue';
@@ -12,7 +13,7 @@ const routes = [
   {
     path: '/login',
     name: 'Login',
-    component: LoginAndCreateAcct,
+    component: Login,
     meta: {
       requiresAuth: false,
     },
@@ -20,7 +21,7 @@ const routes = [
   {
     path: '/create-account',
     name: 'Create Account',
-    component: LoginAndCreateAcct,
+    component: CreateAccount,
     meta: {
       requiresAuth: false,
     },
