@@ -1,36 +1,64 @@
 <script setup>
-import { onMounted } from "vue";
-import { useStore } from "../store";
-import { ref } from "vue";
+import { computed, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { useAuthStore } from "../store/authStore.js";
+import { useCharacterStore } from "../store/characterStore.js";
 
-const store = useStore();
 const props = defineProps({
   headerText: String,
 });
+const router = useRouter();
+const route = useRoute();
+const authStore = useAuthStore();
+const characterStore = useCharacterStore();
 
-const floatingNavOptions = [
-  {
-    text: "Choose Character",
-    path: "/choose-character",
-  },
-  {
-    text: "Add Character",
-    path: "/add-character",
-  },
-  // {
-  // 	text: "Add Member",
-  // 	path: "/add-member",
-  // },
-  {
+const floatingNavOptions = computed(() => {
+  const selectedId =
+    route.params.id || characterStore.selectedCharacterData?._id || "";
+
+  const options = [
+    {
+      text: "Choose Character",
+      path: "/choose-character",
+    },
+    {
+      text: "Add Character",
+      path: "/create-character",
+    },
+  ];
+
+  if (selectedId) {
+    options.push({
+      text: "Edit Current Character",
+      path: `/edit-character/${selectedId}`,
+    });
+  }
+
+  options.push({
     text: "Log Out",
     path: "/",
-  },
-];
+  });
+
+  return options;
+});
 
 const showFloatNav = ref(false);
 
 function toggleFloatingNav() {
   showFloatNav.value = !showFloatNav.value;
+}
+
+// Handles both standard navigation and logout side effects in one place.
+async function handleNavClick(link) {
+  if (link.text === "Log Out") {
+    await authStore.logout();
+    await router.push("/login");
+    showFloatNav.value = false;
+    return;
+  }
+
+  await router.push(link.path);
+  showFloatNav.value = false;
 }
 </script>
 
@@ -55,12 +83,12 @@ function toggleFloatingNav() {
           <router-link
             :to="link.path"
             class="block whitespace-nowrap border-b border-[var(--clr-grey-1)] p-1 px-4 hover:bg-[#fce4f1]"
+            @click.prevent="handleNavClick(link)"
             >{{ link.text }}</router-link
           >
         </li>
       </ul>
     </div>
-    <button class="btn-1" @click="store.fetchProfile()">GET PROFILE</button>
     <h1 class="text-2xl font-black uppercase w-full text-center">
       {{ headerText }}
     </h1>
@@ -102,3 +130,4 @@ nav h1::before {
   background-color: #fce4f1;
 }
 </style>
+

@@ -1,59 +1,117 @@
-import { useStore } from "../store.js";
-import router from "../router/router.js";
+import { buildApiPath } from './api-base.js';
 
-const API_URL =
-  import.meta.VITE_API_URL_DEV || "http://localhost:3000/api/auth";
+const API_URL = buildApiPath('auth');
+
+// Converts HTTP failures into thrown errors so stores can handle one error path.
+async function parseResponse(response) {
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const message = data?.message || 'Request failed';
+    throw new Error(message);
+  }
+
+  return data;
+}
 
 export const authServices = {
-  handleLogin: async (options) => {
-    const store = useStore();
-    store.setFetchingData(true);
+  // Session login: successful response includes the sanitized user object.
+  login: async ({ email, password }) => {
+    const response = await fetch(`${API_URL}/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+      body: JSON.stringify({ email, password }),
+    });
 
-    await fetch(API_URL + "/login", options)
-      .then((res) => res.json().then((data) => ({ raw: res, data })))
-      .then(({ raw, data }) => {
-        // data = parsed JSON body    raw = original response with status, ok, etc.
-        setTimeout(() => {
-          if (raw.ok && (raw.status === 200 || raw.status === 201)) {
-            store.user = {
-              username: data.user,
-              email: data.email,
-              id: data.id,
-            };
-            localStorage.setItem("token", data.token);
-
-            router.push("/choose-character");
-          } else {
-            console.log("error~!!");
-            store.setErrorMsg(data.message);
-          }
-        }, 2000);
-      })
-      .catch((err) => {
-        console.warn(err);
-        throw err.message;
-      });
-    store.setFetchingData();
+    const data = await parseResponse(response);
+    return data.user;
   },
 
-  handleMakeNewUser: async (options) => {
-    const store = useStore();
+  // Registration creates the account; login is handled separately by authStore.
+  register: async ({ username, email, password }) => {
+    const response = await fetch(`${API_URL}/new-user`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+      body: JSON.stringify({ username, email, password }),
+    });
 
-    store.setFetchingData(true);
-    await fetch(API_URL + "/newUser", options)
-      .then((res) => res.json())
-      .then((res) => {
-        console.log("new user res", res);
-        setTimeout(() => {
-          if (res.ok && res.status === 201) {
-            store.user = res.data;
-            router.push("/choose-character");
-          } else {
-            store.setErrorMsg(res.errorMsg);
-          }
-        }, 1000);
-      })
-      .catch((err) => console.warn(err));
-    store.setFetchingData();
+    const data = await parseResponse(response);
+    return data.data;
+  },
+
+  // Current user is intentionally tolerant: null means unauthenticated/offline.
+  currentUser: async () => {
+    try {
+      const response = await fetch(`${API_URL}/current-user`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        return null;
+      }
+
+      const data = await response.json();
+
+      console.log('checking auth', data);
+      if (!data.authenticated) {
+        return null;
+      }
+
+      return data.user;
+    } catch {
+      return null;
+    }
+  },
+
+  // Logout depends on session cookie, so credentials must always be included.
+  logout: async () => {
+    const response = await fetch(`${API_URL}/logout`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+    });
+
+    if (!response.ok) {
+      throw new Error('Logout request failed');
+    }
+  },
+
+  verifyForgotPasswordIdentity: async ({ email, username }) => {
+    const response = await fetch(`${API_URL}/forgot-password/verify`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+      body: JSON.stringify({ email, username }),
+    });
+
+    const data = await parseResponse(response);
+    return data.user;
+  },
+
+  resetForgotPassword: async ({ email, username, newPassword }) => {
+    const response = await fetch(`${API_URL}/forgot-password/reset`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+      body: JSON.stringify({ email, username, newPassword }),
+    });
+
+    return parseResponse(response);
   },
 };
