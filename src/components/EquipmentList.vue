@@ -433,14 +433,6 @@
     overflow-x: auto;
   }
 
-  .table-header-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 0.75rem;
-  }
-
   .actions-cell {
     display: flex;
     flex-wrap: wrap;

@@ -305,6 +305,13 @@ button {
   .parchment-card {
     @apply rounded-lg border border-border bg-card text-card-foreground p-3 shadow-[0_1px_3px_rgba(46,32,19,0.25),inset_0_0_18px_rgba(122,31,31,0.06)];
   }
+  .table-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
 
   /* Ornamental rule used under section headings for a torn-page divider look. */
   .torn-divider {

@@ -102,17 +102,13 @@
 
 <template>
   <section class="info-block-container parchment-card">
-    <h2>{{ infoHeader }}</h2>
+    <div class="table-header-row">
+      <h2>{{ infoHeader }}</h2>
+      <Button class="edit-btn" :disabled="isSaving" @click="handleActionClick">
+        {{ actionLabel }}
+      </Button>
+    </div>
     <div class="torn-divider" aria-hidden="true"></div>
-    <Button
-      variant="outline"
-      size="sm"
-      class="edit-btn"
-      :disabled="isSaving"
-      @click="handleActionClick"
-    >
-      {{ actionLabel }}
-    </Button>
     <p v-if="validationError" class="text-destructive validation-error">
       {{ validationError }}
     </p>
@@ -179,24 +175,24 @@
       width: 4.5rem;
     }
 
-    .edit-btn {
-      position: absolute;
-      right: 0.5rem;
-      top: 0.5rem;
-    }
     .ability-table-wrapper {
       overflow-x: auto;
 
       .ability-table {
         text-align: center;
-        border-spacing: 0.5rem;
+        border-collapse: collapse;
         min-width: 300px; // or whatever width triggers overflow
         width: 100%;
 
         & td,
         th {
-          padding: 0.25rem 0.5rem;
+          border: 1px solid var(--border);
+          padding: 8px;
           text-transform: capitalize;
+        }
+
+        & th {
+          background-color: var(--muted);
         }
 
         & td:first-of-type {

@@ -1,13 +1,13 @@
 <script setup>
-import { cn } from "@/lib/utils";
+  import { cn } from '@/lib/utils';
 
-const props = defineProps({
-  class: {
-    type: [Boolean, null, String, Object, Array],
-    required: false,
-    skipCheck: true,
-  },
-});
+  const props = defineProps({
+    class: {
+      type: [Boolean, null, String, Object, Array],
+      required: false,
+      skipCheck: true,
+    },
+  });
 </script>
 
 <template>

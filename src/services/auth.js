@@ -62,7 +62,6 @@ export const authServices = {
 
       const data = await response.json();
 
-      console.log('checking auth', data);
       if (!data.authenticated) {
         return null;
       }

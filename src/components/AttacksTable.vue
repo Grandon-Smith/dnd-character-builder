@@ -146,16 +146,17 @@
 
       .attacks-table {
         text-align: center;
-        border-spacing: 0.5rem;
+        border-collapse: collapse;
         min-width: 300px;
         width: 100%;
 
         & td,
         th {
-          padding: 0.25rem 0.5rem;
+          border: 1px solid var(--border);
+          padding: 8px;
         }
 
-        & td:first-of-type {
+        & th {
           background-color: var(--muted);
         }
 

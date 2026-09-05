@@ -99,6 +99,7 @@
     <NavHeader :headerText="characterData.name" />
     <div class="page-shell stats-sections-container">
       <CharacterHeading
+        class="full-width"
         :characterData="characterData"
         :avatarSrc="avatarSrc"
         :avatarError="avatarError"
@@ -106,16 +107,17 @@
         @avatar-selected="onAvatarSelected"
       />
       <HealthBar
+        class="full-width"
         :currentHP="characterData.hitPoints.current"
         :maxHP="characterData.hitPoints.max"
         :tempHP="characterData.hitPoints.temporary"
         :isSaving="characterStore.isFetching"
         @save-hit-points="onSaveHitPoints"
       />
-      <p v-if="hitPointsError" class="text-destructive hit-points-error">
+      <p v-if="hitPointsError" class="text-destructive hit-points-error full-width">
         {{ hitPointsError }}
       </p>
-      <BaseStats :charData="characterData" />
+      <BaseStats class="full-width" :charData="characterData" />
       <AbilityScoresTable
         infoHeader="Ability Scores"
         :infoArray="characterData.abilityScores"
@@ -124,10 +126,10 @@
         :isSaving="characterStore.isFetching"
         @save-ability-scores="onSaveAbilityScores"
       />
-      <p v-if="abilityScoresError" class="text-destructive ability-score-error">
+      <p v-if="abilityScoresError" class="text-destructive ability-score-error full-width">
         {{ abilityScoresError }}
       </p>
-      <p v-if="referenceError" class="text-destructive ability-score-error">
+      <p v-if="referenceError" class="text-destructive ability-score-error full-width">
         {{ referenceError }}
       </p>
       <SkillsTable
@@ -161,6 +163,18 @@
     & > * {
       min-width: 0;
       margin-bottom: 1.5rem;
+    }
+
+    & > .full-width {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .page-shell.stats-sections-container {
+      max-width: 75rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 1.5rem;
     }
   }
 
