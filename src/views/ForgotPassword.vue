@@ -1,16 +1,21 @@
 <script setup>
   import AuthLayout from '../components/AuthLayout.vue';
-  import { computed, ref } from 'vue';
   import TextInput from '../components/TextInput.vue';
-  import { validateEmail } from '../utils.js';
+  import { computed, ref } from 'vue';
   import { useAuthStore } from '../store/authStore.js';
+  import {
+    createAuthField,
+    checkEmail,
+    checkPassword,
+    clearFieldError,
+  } from '../composables/useAuthForm.js';
 
   const authStore = useAuthStore();
   authStore.setErrorMsg('');
 
-  const usernameInput = ref({ textVal: '', hasError: false, errorMsg: '' });
-  const emailInput = ref({ textVal: '', hasError: false, errorMsg: '' });
-  const passwordInput = ref({ textVal: '', hasError: false, errorMsg: '' });
+  const usernameInput = createAuthField();
+  const emailInput = createAuthField();
+  const passwordInput = createAuthField();
 
   const identityVerified = ref(false);
   const successMsg = ref('');
@@ -19,65 +24,27 @@
     () => !!usernameInput.value.textVal.trim() && !!emailInput.value.textVal.trim(),
   );
 
-  function clearFieldError(fieldRef) {
-    fieldRef.value.hasError = false;
-    fieldRef.value.errorMsg = '';
-  }
-
-  function setTextInputValue(inputField, e) {
-    const fields = {
-      usernameInput,
-      emailInput,
-      passwordInput,
-    };
-
-    const target = fields[inputField]?.value;
-
-    if (!target) {
-      return;
-    }
-
-    target.textVal = e.target.value;
-
-    if (target.hasError) {
-      target.hasError = false;
-      target.errorMsg = '';
-    }
-
-    successMsg.value = '';
-    authStore.setErrorMsg('');
-  }
-
-  function validateIdentityInputs() {
-    clearFieldError(usernameInput);
-    clearFieldError(emailInput);
-
+  function checkUsername() {
     if (!usernameInput.value.textVal.trim()) {
       usernameInput.value.hasError = true;
       usernameInput.value.errorMsg = 'Please enter your username';
     }
+  }
 
-    if (!emailInput.value.textVal.trim()) {
-      emailInput.value.hasError = true;
-      emailInput.value.errorMsg = 'Please enter your email address';
-    } else if (!validateEmail(emailInput.value.textVal)) {
-      emailInput.value.hasError = true;
-      emailInput.value.errorMsg = 'Please enter a valid email address';
-    }
+  function validateIdentityInputs() {
+    clearFieldError(usernameInput.value, authStore);
+    clearFieldError(emailInput.value, authStore);
+
+    checkUsername();
+
+    checkEmail(emailInput);
 
     return !usernameInput.value.hasError && !emailInput.value.hasError;
   }
 
   function validatePasswordInput() {
-    clearFieldError(passwordInput);
-
-    if (!passwordInput.value.textVal.length) {
-      passwordInput.value.hasError = true;
-      passwordInput.value.errorMsg = 'Please enter a new password';
-    } else if (passwordInput.value.textVal.length < 8) {
-      passwordInput.value.hasError = true;
-      passwordInput.value.errorMsg = 'Password must be at least 8 characters';
-    }
+    clearFieldError(passwordInput.value, authStore);
+    checkPassword(passwordInput, 8);
 
     return !passwordInput.value.hasError;
   }
@@ -124,7 +91,6 @@
       // Error message is set by authStore.
     }
   }
-
 </script>
 
 <template>
@@ -136,19 +102,20 @@
         inputId="forgot-username"
         labelText="Username"
         placeHolder="Username"
-        :textInput="usernameInput.textVal"
-        v-on:emitTextInput="(e) => setTextInputValue('usernameInput', e)"
+        v-model="usernameInput.textVal"
+        @update:modelValue="clearFieldError(usernameInput, authStore); successMsg = ''"
       />
 
       <TextInput
         :errorMsg="emailInput.errorMsg"
         :hasError="emailInput.hasError"
         inputId="forgot-email"
+        :maxLength="75"
         labelText="Email"
         autocomplete="email"
         placeHolder="you@example.com"
-        :textInput="emailInput.textVal"
-        v-on:emitTextInput="(e) => setTextInputValue('emailInput', e)"
+        v-model="emailInput.textVal"
+        @update:modelValue="clearFieldError(emailInput, authStore); successMsg = ''"
       />
 
       <TextInput
@@ -156,12 +123,13 @@
         :errorMsg="passwordInput.errorMsg"
         :hasError="passwordInput.hasError"
         inputId="forgot-password"
+        :maxLength="20"
         inputType="password"
         autocomplete="new-password"
         labelText="New Password"
         placeHolder="New password"
-        :textInput="passwordInput.textVal"
-        v-on:emitTextInput="(e) => setTextInputValue('passwordInput', e)"
+        v-model="passwordInput.textVal"
+        @update:modelValue="clearFieldError(passwordInput, authStore); successMsg = ''"
       />
 
       <p role="alert" v-if="authStore.errorMsg">

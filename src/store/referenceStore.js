@@ -1,6 +1,27 @@
 import { defineStore } from 'pinia';
 import { referenceServices } from '../services/reference.js';
 
+const FALLBACK_SKILLS = [
+  { key: 'acrobatics', name: 'Acrobatics', ability: 'dexterity' },
+  { key: 'animal_handling', name: 'Animal Handling', ability: 'wisdom' },
+  { key: 'arcana', name: 'Arcana', ability: 'intelligence' },
+  { key: 'athletics', name: 'Athletics', ability: 'strength' },
+  { key: 'deception', name: 'Deception', ability: 'charisma' },
+  { key: 'history', name: 'History', ability: 'intelligence' },
+  { key: 'insight', name: 'Insight', ability: 'wisdom' },
+  { key: 'intimidation', name: 'Intimidation', ability: 'charisma' },
+  { key: 'investigation', name: 'Investigation', ability: 'intelligence' },
+  { key: 'medicine', name: 'Medicine', ability: 'wisdom' },
+  { key: 'nature', name: 'Nature', ability: 'intelligence' },
+  { key: 'perception', name: 'Perception', ability: 'wisdom' },
+  { key: 'performance', name: 'Performance', ability: 'charisma' },
+  { key: 'persuasion', name: 'Persuasion', ability: 'charisma' },
+  { key: 'religion', name: 'Religion', ability: 'intelligence' },
+  { key: 'sleight_of_hand', name: 'Sleight of Hand', ability: 'dexterity' },
+  { key: 'stealth', name: 'Stealth', ability: 'dexterity' },
+  { key: 'survival', name: 'Survival', ability: 'wisdom' },
+];
+
 function normalizeSkillName(rawName = '') {
   return String(rawName)
     .replace(/^Skill:\s*/i, '')
@@ -178,6 +199,9 @@ export const useReferenceStore = defineStore('referenceStore', {
         this.classes = (result?.data?.classes ?? []).map(normalizeReferenceOption);
         this.races = (result?.data?.races ?? []).map(normalizeReferenceOption);
         this.skills = (result?.data?.skills ?? []).map(normalizeSkill);
+        if (!this.skills.length) {
+          this.skills = FALLBACK_SKILLS;
+        }
         this.feats = result?.data?.feats ?? [];
         this.equipment = (result?.data?.equipment ?? []).map(normalizeReferenceItem);
         this.magicItems = (result?.data?.magicItems ?? []).map(normalizeReferenceItem);

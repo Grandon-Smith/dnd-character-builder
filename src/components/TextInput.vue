@@ -9,10 +9,10 @@
     labelText: { type: String, required: true },
     maxLength: { type: Number, default: 30 },
     placeHolder: String,
-    textInput: { type: String, required: true },
+    modelValue: { type: String, required: true },
     autocomplete: String,
   });
-  defineEmits(['emitTextInput']);
+  defineEmits(['update:modelValue']);
   const revealed = ref(false);
 </script>
 
@@ -25,11 +25,11 @@
         :maxlength="maxLength"
         :placeholder="placeHolder"
         :type="revealed ? 'text' : inputType"
-        :value="textInput"
+        :value="modelValue"
         :autocomplete="autocomplete"
         :aria-invalid="hasError"
         :aria-describedby="hasError ? `${inputId}-error` : undefined"
-        @input="$emit('emitTextInput', $event)"
+        @input="$emit('update:modelValue', $event.target.value)"
       />
       <button v-if="inputType === 'password'" type="button"
         :aria-label="revealed ? 'Hide password' : 'Show password'" @click="revealed = !revealed">

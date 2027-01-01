@@ -2,6 +2,7 @@
   import { onBeforeMount, computed, ref } from 'vue';
   import { useRoute } from 'vue-router';
   import { useCharacterStore } from '../store/characterStore.js';
+  import { useReferenceStore } from '../store/referenceStore.js';
   import { ASSET_BASE_URL } from '../services/characters.js';
   import { createSquareAvatarDataUrl } from '../utils/image.js';
   import NavHeader from '../components/NavHeader.vue';
@@ -15,6 +16,7 @@
   import EquipmentList from '../components/EquipmentList.vue';
 
   const characterStore = useCharacterStore();
+  const referenceStore = useReferenceStore();
   const route = useRoute();
   // Selected character comes from store cache to keep view rendering reactive.
   const characterData = computed(() => characterStore.selectedCharacterData);
@@ -35,6 +37,12 @@
   onBeforeMount(async () => {
     // Ensures deep links work even when list cache is empty.
     await characterStore.ensureCharacterById(route.params.id);
+
+    if (!referenceStore.loaded && !referenceStore.loading) {
+      await referenceStore.loadReferenceData().catch(() => {
+        // The store exposes the error until a successful retry.
+      });
+    }
   });
 
   async function onAvatarSelected(event) {
@@ -103,6 +111,7 @@
       />
       <p v-if="hitPointsError" class="hit-points-error">{{ hitPointsError }}</p>
       <BaseStats :charData="characterData" />
+      <p v-if="referenceStore.errorMsg" role="alert">{{ referenceStore.errorMsg }}</p>
       <div class="details">
         <AbilityScoresTable
           infoHeader="Ability Scores"
@@ -116,17 +125,17 @@
           {{ abilityScoresError }}
         </p>
         <FeatsTable infoHeader="Feats" :selectedFeats="characterData.feats" />
-        <EquipmentList
-          :characterData="characterData"
-          :isSaving="characterStore.isFetching"
-        />
-        <AttacksTable infoHeader="Attacks" />
+        <AttacksTable infoHeader="Attacks" :characterData="characterData" />
       </div>
       <SkillsTable
         infoHeader="Skills"
         :characterLevel="characterData.level"
         :skillProfs="characterData.skillProficiencies"
         :abilityScores="characterData.abilityScores"
+      />
+      <EquipmentList
+        :characterData="characterData"
+        :isSaving="characterStore.isFetching"
       />
     </main>
   </div>

@@ -44,7 +44,7 @@
     <p v-else-if="!characterStore.characters.length">
       {{ characterStore.isFetching ? 'Loading characters…' : 'Create your first character to begin.' }}
     </p>
-    <router-link to="/add-character" class="btn-1">Create Character</router-link>
+    <router-link to="/create-character" class="btn-1">Create Character</router-link>
   </main>
 </template>
 

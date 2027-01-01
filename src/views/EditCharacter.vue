@@ -52,7 +52,11 @@
     return {
       name: source.name || '',
       race: source.race || 'elf',
-      classes: source.classes?.map((cls) => ({ name: cls.name, level: cls.level })) || [
+      classes: source.classes?.map((cls) => ({
+        name: cls.name,
+        subclass: cls.subclass,
+        level: cls.level,
+      })) || [
         { name: 'wizard', level: 1 },
       ],
       level: source.level || 1,

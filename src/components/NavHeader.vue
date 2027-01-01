@@ -21,7 +21,7 @@
         <img src="/d20.svg" alt="" width="36" height="40" /> D&amp;D Character Builder
       </router-link>
       <router-link to="/choose-character">Characters</router-link>
-      <router-link to="/add-character">New Character</router-link>
+      <router-link to="/create-character">New Character</router-link>
       <router-link v-if="$route.name === 'Edit Character'" :to="`/character-sheet/${$route.params.id}`">View Sheet</router-link>
       <router-link v-else-if="characters.selectedCharacterData?._id" :to="`/edit-character/${characters.selectedCharacterData._id}`">Edit Character</router-link>
       <button @click="logout">Log Out</button>

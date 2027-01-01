@@ -1,9 +1,7 @@
-const RAW_API_URL = import.meta.env.VITE_API_URL_DEV || 'http://localhost:3000';
-// Supports either a base host URL or a pre-scoped /api/character URL.
-const API_PATH = RAW_API_URL.endsWith('/api/character')
-  ? RAW_API_URL
-  : `${RAW_API_URL}/api/character`;
-export const ASSET_BASE_URL = RAW_API_URL.replace(/\/api(?:\/(auth|character))?$/, '');
+import { buildApiPath, getAssetBaseUrl } from './api-base.js';
+
+const API_PATH = buildApiPath('character');
+export const ASSET_BASE_URL = getAssetBaseUrl();
 
 // Character API errors bubble up to Pinia actions for centralized UI handling.
 async function parseResponse(response) {
@@ -88,6 +86,32 @@ export const characterServices = {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({ hitPoints }),
+    });
+
+    return parseResponse(response);
+  },
+
+  updateCharacterInventory: async (characterId, inventory) => {
+    const response = await fetch(`${API_PATH}/${characterId}/inventory`, {
+      method: 'PATCH',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ inventory }),
+    });
+
+    return parseResponse(response);
+  },
+
+  updateCharacterEquipped: async (characterId, equipped) => {
+    const response = await fetch(`${API_PATH}/${characterId}/equipped`, {
+      method: 'PATCH',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ equipped }),
     });
 
     return parseResponse(response);

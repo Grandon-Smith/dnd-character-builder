@@ -6,7 +6,10 @@ import App from './App.vue';
 import { useAuthStore } from './store/authStore.js';
 import { useReferenceStore } from './store/referenceStore.js';
 
+const APP_NAME = import.meta.env.VITE_APP_NAME || 'DnD Character Builder';
+
 async function initialize() {
+  document.title = APP_NAME;
   const app = createApp(App);
   const pinia = createPinia();
 

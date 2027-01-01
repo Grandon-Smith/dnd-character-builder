@@ -1,9 +1,10 @@
 import { createWebHistory, createRouter } from 'vue-router';
 import { useAuthStore } from '../store/authStore.js';
-import LoginAndCreateAcct from '../views/LoginAndCreateAcct.vue';
+import Login from '../views/Login.vue';
+import CreateAccount from '../views/CreateAccount.vue';
 import ForgotPassword from '../views/ForgotPassword.vue';
 import ChooseCharacter from '../views/ChooseCharacter.vue';
-import NewCharacter from '../views/NewCharacter.vue';
+import CreateCharacter from '../views/CreateCharacter.vue';
 import EditCharacter from '../views/EditCharacter.vue';
 import CharacterSheet from '../views/CharacterSheet.vue';
 
@@ -11,7 +12,7 @@ const routes = [
   {
     path: '/login',
     name: 'Login',
-    component: LoginAndCreateAcct,
+    component: Login,
     meta: {
       requiresAuth: false,
     },
@@ -19,7 +20,7 @@ const routes = [
   {
     path: '/create-account',
     name: 'Create Account',
-    component: LoginAndCreateAcct,
+    component: CreateAccount,
     meta: {
       requiresAuth: false,
     },
@@ -33,9 +34,10 @@ const routes = [
     },
   },
   {
-    path: '/add-character',
-    name: 'New Character',
-    component: NewCharacter,
+    path: '/create-character',
+    alias: '/add-character',
+    name: 'Create Character',
+    component: CreateCharacter,
     meta: {
       requiresAuth: true,
     },
@@ -63,11 +65,6 @@ const routes = [
     meta: {
       requiresAuth: true,
     },
-  },
-  {
-    path: '/test',
-    name: 'Test',
-    component: () => import('../views/Test.vue'),
   },
   {
     path: '/',
