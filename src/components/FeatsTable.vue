@@ -24,9 +24,9 @@
 </script>
 
 <template>
-  <section class="info-block-container">
+  <section class="info-block-container panel">
     <h2>{{ infoHeader }}</h2>
-    <div class="feats-table-wrapper">
+    <div class="table-scroll">
       <table class="feats-table">
         <thead>
           <tr>
@@ -49,36 +49,3 @@
     </div>
   </section>
 </template>
-
-<style scoped lang="scss">
-  .info-block-container {
-    position: relative;
-  }
-
-  .feats-table-wrapper {
-    overflow-x: auto;
-  }
-
-  .feats-table {
-    width: 100%;
-    border-spacing: 0.5rem;
-
-    & th,
-    td {
-      padding: 0.35rem 0.45rem;
-      text-align: left;
-      vertical-align: top;
-    }
-
-    & td:first-of-type,
-    td:nth-of-type(2) {
-      background-color: #dddddd;
-      white-space: nowrap;
-    }
-
-    & td:nth-of-type(3) {
-      background-color: #fff;
-      min-width: 260px;
-    }
-  }
-</style>

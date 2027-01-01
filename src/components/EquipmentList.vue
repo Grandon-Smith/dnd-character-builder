@@ -136,7 +136,7 @@
   }
 </script>
 <template>
-  <div class="equipment-container">
+  <div class="equipment-container panel">
     <div class="table-header-row">
       <h2>Equipment</h2>
       <button class="btn-1" :disabled="isSaving" @click="openAddModal">Add Item</button>
@@ -144,38 +144,40 @@
 
     <p v-if="saveError" class="save-error">{{ saveError }}</p>
 
-    <table class="equipment-table">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Type</th>
-          <th>Weight</th>
-          <th>Details</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="item in ownedItems" :key="item.id">
-          <td>{{ item.name }}</td>
-          <td>{{ item.category }}</td>
-          <td>{{ item.weight || '-' }} lb</td>
-          <td>
-            <details>
-              <summary>Properties</summary>
-              <p>{{ item.details || 'No additional details.' }}</p>
-            </details>
-          </td>
-          <td>
-            <button class="remove-btn" :disabled="isSaving" @click="removeItem(item.id)">
-              Remove
-            </button>
-          </td>
-        </tr>
-        <tr v-if="!ownedItems.length">
-          <td colspan="5" class="empty-state">No equipment added yet.</td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="table-scroll">
+      <table class="equipment-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Weight</th>
+            <th>Details</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="item in ownedItems" :key="item.id">
+            <td>{{ item.name }}</td>
+            <td>{{ item.category }}</td>
+            <td>{{ item.weight || '-' }} lb</td>
+            <td>
+              <details>
+                <summary>Properties</summary>
+                <p>{{ item.details || 'No additional details.' }}</p>
+              </details>
+            </td>
+            <td>
+              <button class="remove-btn" :disabled="isSaving" @click="removeItem(item.id)">
+                Remove
+              </button>
+            </td>
+          </tr>
+          <tr v-if="!ownedItems.length">
+            <td colspan="5" class="empty-state">No equipment added yet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <p class="total-weight"><strong>Total Weight:</strong> {{ totalWeight }} lb</p>
 
@@ -211,22 +213,8 @@
 </template>
 
 <style scoped>
-  .equipment-container {
-    max-width: 100%;
-    margin: auto;
-    overflow: auto;
-  }
-
-  .table-header-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 0.75rem;
-  }
-
   .save-error {
-    color: #b00020;
+    color: var(--red);
     margin-bottom: 0.5rem;
   }
 
@@ -234,25 +222,9 @@
     text-decoration: underline;
   }
 
-  .equipment-table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-
-  .equipment-table th,
-  .equipment-table td {
-    border: 1px solid #ccc;
-    padding: 8px;
-    vertical-align: top;
-  }
-
-  .equipment-table th {
-    background-color: #f0f0f0;
-  }
-
   .empty-state {
     text-align: center;
-    color: #666;
+    color: #574631;
   }
 
   .modal-backdrop {
@@ -267,7 +239,9 @@
 
   .modal-panel {
     width: min(36rem, 100%);
-    background: #fff;
+    background: var(--paper);
+    max-height: 90vh;
+    overflow: auto;
     border-radius: 0.5rem;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
     padding: 1rem;
@@ -286,7 +260,6 @@
 
   .search-input {
     width: 100%;
-    border: 1px solid #ccc;
     padding: 0.5rem 0.65rem;
     margin-bottom: 0.75rem;
   }
@@ -297,7 +270,7 @@
     padding: 0;
     max-height: 14rem;
     overflow: auto;
-    border: 1px solid #ddd;
+    border: 1px solid var(--line);
     border-radius: 0.4rem;
   }
 
@@ -307,28 +280,26 @@
     justify-content: space-between;
     text-align: left;
     padding: 0.5rem 0.65rem;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--line);
   }
 
   .search-result-btn:hover,
   .search-result-btn:focus {
-    background: #f4f8ff;
+    background: var(--sage);
   }
 
   .result-meta {
-    color: #666;
+    color: #574631;
     font-size: 0.9em;
     margin-left: 0.75rem;
   }
 
   .empty-search {
     padding: 0.65rem;
-    color: #666;
+    color: #574631;
   }
 
-  .center {
-    text-align: center;
-  }
+  .search-results:empty { display: none; }
 
   .total-weight {
     margin-top: 10px;

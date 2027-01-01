@@ -21,7 +21,7 @@
 </script>
 
 <template>
-  <section>
+  <section class="panel">
     <h2>Base Stats</h2>
     <div>
       <div>
@@ -35,4 +35,6 @@
   </section>
 </template>
 
-<style scoped lang="scss"></style>
+<style scoped>
+  section > div { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; justify-content: space-between; margin-top: .75rem; font-weight: bold; }
+</style>

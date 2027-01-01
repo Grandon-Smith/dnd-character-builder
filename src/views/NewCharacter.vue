@@ -7,7 +7,7 @@
   const router = useRouter();
 
   const defaultCharacter = {
-    name: 'test Name',
+    name: '',
     race: 'elf',
     classes: [{ name: 'wizard', level: 1 }],
     level: 1,

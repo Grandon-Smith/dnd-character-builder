@@ -6,7 +6,6 @@ import ChooseCharacter from '../views/ChooseCharacter.vue';
 import NewCharacter from '../views/NewCharacter.vue';
 import EditCharacter from '../views/EditCharacter.vue';
 import CharacterSheet from '../views/CharacterSheet.vue';
-import Home from '../views/Home.vue';
 
 const routes = [
   {
@@ -73,10 +72,7 @@ const routes = [
   {
     path: '/',
     name: 'Home',
-    component: Home,
-    meta: {
-      requiresAuth: false,
-    },
+    redirect: () => useAuthStore().isAuthenticated ? '/choose-character' : '/login',
   },
 ];
 
@@ -101,4 +97,3 @@ router.beforeEach(async (to) => {
 });
 
 export default router;
-// get the store setup for vue and add a mock user. build app around that data.

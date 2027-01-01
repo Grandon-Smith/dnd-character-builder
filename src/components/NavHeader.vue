@@ -1,151 +1,52 @@
 <script setup>
-  import { computed, ref } from 'vue';
-  import { useRoute, useRouter } from 'vue-router';
+  import { useRouter } from 'vue-router';
   import { useAuthStore } from '../store/authStore.js';
   import { useCharacterStore } from '../store/characterStore.js';
 
-  const props = defineProps({
-    headerText: String,
-  });
+  defineProps({ headerText: String });
   const router = useRouter();
-  const route = useRoute();
-  const authStore = useAuthStore();
-  const characterStore = useCharacterStore();
+  const auth = useAuthStore();
+  const characters = useCharacterStore();
 
-  const floatingNavOptions = computed(() => {
-    const selectedId = route.params.id || characterStore.selectedCharacterData?._id || '';
-
-    const options = [
-      {
-        text: 'Choose Character',
-        path: '/choose-character',
-      },
-      {
-        text: 'Add Character',
-        path: '/add-character',
-      },
-    ];
-
-    if (selectedId) {
-      options.push({
-        text: 'Edit Current Character',
-        path: `/edit-character/${selectedId}`,
-      });
-    }
-
-    options.push({
-      text: 'Log Out',
-      path: '/',
-    });
-
-    return options;
-  });
-
-  const showFloatNav = ref(false);
-
-  function toggleFloatingNav() {
-    showFloatNav.value = !showFloatNav.value;
-  }
-
-  // Handles both standard navigation and logout side effects in one place.
-  async function handleNavClick(link) {
-    if (link.text === 'Log Out') {
-      await authStore.logout();
-      await router.push('/login');
-      showFloatNav.value = false;
-      return;
-    }
-
-    await router.push(link.path);
-    showFloatNav.value = false;
+  async function logout() {
+    await auth.logout();
+    await router.push('/login');
   }
 </script>
 
 <template>
-  <nav>
-    <div class="float-nav-container">
-      <button aria-label="navigation menu" class="nav-btn" @click="toggleFloatingNav">
-        <div class="nav-btn-line"></div>
-        <div class="nav-btn-line"></div>
-        <div class="nav-btn-line"></div>
-      </button>
-
-      <ul class="floating-nav" v-if="showFloatNav">
-        <li v-for="link in floatingNavOptions" :key="link.path">
-          <router-link :to="link.path" @click.prevent="handleNavClick(link)">
-            {{ link.text }}
-          </router-link>
-        </li>
-      </ul>
-    </div>
-    <h2>{{ headerText }}</h2>
-  </nav>
+  <header>
+    <nav>
+      <router-link class="brand" to="/">
+        <img src="/d20.svg" alt="" width="36" height="40" /> D&amp;D Character Builder
+      </router-link>
+      <router-link to="/choose-character">Characters</router-link>
+      <router-link to="/add-character">New Character</router-link>
+      <router-link v-if="$route.name === 'Edit Character'" :to="`/character-sheet/${$route.params.id}`">View Sheet</router-link>
+      <router-link v-else-if="characters.selectedCharacterData?._id" :to="`/edit-character/${characters.selectedCharacterData._id}`">Edit Character</router-link>
+      <button @click="logout">Log Out</button>
+    </nav>
+    <h1>{{ headerText }}</h1>
+  </header>
 </template>
 
 <style scoped>
+  nav, .brand { display: flex; align-items: center; justify-content: center; gap: .65rem; }
   nav {
-    background-color: #ffffff54;
-    display: flex;
-    align-items: center;
-    padding: 0.5rem;
-    position: relative;
+    flex-wrap: wrap;
+    gap: .25rem 1.5rem;
+    padding: .8rem 4%;
+    background: #271e1a;
+    border-bottom: 4px solid var(--red);
+    box-shadow: 0 2px var(--gold);
   }
-
-  nav h2 {
-    width: 100%;
-    text-align: center;
-    font-weight: 700;
-  }
-
-  nav h2::before {
-    background-color: var(--clr-red-1);
-    border-radius: 100% 100% 100% 100%;
-    content: '';
-    width: 90%;
-    height: 0.35rem;
-    position: absolute;
-    bottom: -0.25rem;
-    right: 5%;
-  }
-
-  .float-nav-container {
-    position: relative;
-  }
-
-  .nav-btn {
-    aspect-ratio: 1/1;
-    background: transparent;
-    display: flex;
-    align-items: center;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 0.5rem 0.25rem;
-    height: 2rem;
-  }
-
-  .nav-btn-line {
-    height: 2px;
-    width: 100%;
-    background-color: var(--clr-black-1);
-  }
-
-  .floating-nav {
-    background-color: #e7e7e7;
-    border: 1px solid var(--clr-grey-1);
-    position: absolute;
-    left: 0;
-    z-index: 1;
-  }
-
-  .floating-nav li a {
-    display: block;
-    white-space: nowrap;
-    border-bottom: 1px solid var(--clr-grey-1);
-    padding: 0.25rem 1rem;
-  }
-
-  .floating-nav li a:hover,
-  .floating-nav li a:focus {
-    background-color: #fce4f1;
+  .brand { font: var(--display); margin-right: auto; }
+  a, button { color: #fff3d6; text-decoration: none; padding-block: .35rem; }
+  a:hover, button:hover, .router-link-active { color: #f0bf71; text-decoration: underline; }
+  h1 { text-align: center; margin: 2rem auto 0; width: 94%; }
+  h1::after { content: ''; display: block; margin: .6rem auto; width: min(24rem, 85%); height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  @media (max-width: 58rem) {
+    .brand { width: 100%; }
+    nav { column-gap: 1rem; font-size: .93rem; }
   }
 </style>

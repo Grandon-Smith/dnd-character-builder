@@ -1,7 +1,7 @@
 <script setup>
   import { ref } from 'vue';
 
-  const props = defineProps({
+  defineProps({
     title: {
       type: String,
       default: 'Confirm action',
@@ -55,10 +55,10 @@
     <h3>{{ title }}</h3>
     <p>{{ message }}</p>
     <div class="confirm-actions">
-      <button type="button" class="btn-1" :disabled="busy" @click="onCancel">
+      <button type="button" class="secondary" :disabled="busy" @click="onCancel">
         {{ cancelText }}
       </button>
-      <button type="button" class="btn-1 danger" :disabled="busy" @click="onConfirm">
+      <button type="button" class="btn-1" :disabled="busy" @click="onConfirm">
         {{ confirmText }}
       </button>
     </div>
@@ -67,7 +67,9 @@
 
 <style scoped>
   .confirm-popover {
-    border: 1px solid #bcbcbc;
+    margin: auto;
+    background: var(--paper);
+    border: 1px solid var(--gold);
     border-radius: 0.5rem;
     padding: 1rem;
     width: min(90vw, 24rem);
@@ -83,10 +85,5 @@
     display: flex;
     justify-content: flex-end;
     gap: 0.5rem;
-  }
-
-  .danger {
-    background-color: #b00020;
-    color: #fff;
   }
 </style>

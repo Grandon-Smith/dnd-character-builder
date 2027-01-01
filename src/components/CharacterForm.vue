@@ -311,20 +311,23 @@
 <template>
   <div>
     <NavHeader :headerText="headerText" />
-    <form @submit.prevent="submitCharacter">
-      <label for="name">Character Name</label>
-      <input id="name" v-model="character.name" required maxlength="50" />
+    <form class="page panel" @submit.prevent="submitCharacter">
+      <fieldset class="identity">
+        <legend>Identity</legend>
+        <label for="name">Character Name</label>
+        <input id="name" v-model="character.name" required maxlength="50" />
 
-      <label for="race">Race</label>
-      <select id="race" v-model="character.race" required>
-        <option v-for="race in raceOptions" :value="race.key" :key="race.key">
-          {{ race.name }}
-        </option>
-      </select>
+        <label for="race">Race</label>
+        <select id="race" v-model="character.race" required>
+          <option v-for="race in raceOptions" :value="race.key" :key="race.key">
+            {{ race.name }}
+          </option>
+        </select>
+      </fieldset>
 
       <fieldset>
         <legend>Classes</legend>
-        <div v-for="(cls, index) in character.classes" :key="index">
+        <div class="class-row" v-for="(cls, index) in character.classes" :key="index">
           <label :for="`class-name-${index}`">Class Name</label>
           <select :id="`class-name-${index}`" v-model="cls.name" required>
             <option
@@ -355,19 +358,19 @@
 
           <button
             :disabled="isSubmitting"
-            class="btn-1"
+            class="secondary"
             type="button"
             @click="removeClass(index)"
           >
             Remove
           </button>
         </div>
-        <button :disabled="isSubmitting" class="btn-1" type="button" @click="addClass">
+        <button :disabled="isSubmitting" class="secondary" type="button" @click="addClass">
           Add Class
         </button>
       </fieldset>
 
-      <fieldset>
+      <fieldset class="scores">
         <legend>Ability Scores</legend>
         <div v-for="(value, stat) in character.abilityScores" :key="stat">
           <label :for="stat">{{ stat.charAt(0).toUpperCase() + stat.slice(1) }}</label>
@@ -400,7 +403,7 @@
           accept="image/png,image/jpeg,image/webp"
           @change="onAvatarSelected"
         />
-        <p v-if="avatarError" class="avatar-error">{{ avatarError }}</p>
+        <p v-if="avatarError" role="alert">{{ avatarError }}</p>
         <div v-if="avatarPreviewUrl" class="avatar-preview-wrapper">
           <img :src="avatarPreviewUrl" alt="Avatar preview" class="avatar-preview" />
         </div>
@@ -408,7 +411,7 @@
 
       <fieldset>
         <legend>Feats</legend>
-        <div v-for="(feat, index) in character.feats" :key="`feat-${index}`">
+        <div class="feat-row" v-for="(feat, index) in character.feats" :key="`feat-${index}`">
           <label :for="`feat-${index}`">Feat</label>
           <select :id="`feat-${index}`" v-model="character.feats[index]" required>
             <option value="" disabled>Select feat</option>
@@ -422,19 +425,19 @@
           </select>
           <button
             :disabled="isSubmitting"
-            class="btn-1"
+            class="secondary"
             type="button"
             @click="removeFeat(index)"
           >
             Remove
           </button>
         </div>
-        <button :disabled="isSubmitting" class="btn-1" type="button" @click="addFeat">
+        <button :disabled="isSubmitting" class="secondary" type="button" @click="addFeat">
           Add Feat
         </button>
       </fieldset>
 
-      <fieldset>
+      <fieldset class="skills">
         <legend>Skill Proficiencies</legend>
 
         <p>
@@ -447,12 +450,12 @@
           <p><strong>Automatic Proficiencies:</strong></p>
           <ul>
             <li v-for="skill in autoSkills" :key="`auto-${skill}`">
-              {{ skill }} (granted by class)
+              {{ skill }}
             </li>
           </ul>
         </div>
 
-        <div v-for="skill in availableSkills" :key="skill" style="margin-bottom: 6px">
+        <div v-for="skill in availableSkills" :key="skill" class="skill">
           <label>
             <input
               type="checkbox"
@@ -474,29 +477,35 @@
   </div>
 </template>
 
-<style lang="scss">
-  input,
-  select {
-    padding: 0.25rem;
-    margin: 0.5rem;
+<style scoped>
+  form { max-width: 55rem; display: grid; gap: 1.6rem; }
+  fieldset { border: none; border-top: 1px solid var(--line); min-width: 0; }
+  legend { padding-right: .75rem; margin-bottom: .65rem; }
+  label { margin: .4rem 0 .25rem; }
+  .secondary { margin-top: .7rem; font-size: .88rem; }
+  .class-row, .feat-row { margin-bottom: .75rem; }
+  .scores, .skills {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.6rem), 1fr));
+    gap: .45rem;
   }
-
-  .avatar-error {
-    color: #b00020;
-    margin: 0.5rem;
-  }
-
-  .avatar-preview-wrapper {
-    width: 10rem;
-    aspect-ratio: 1 / 1;
-    margin: 0.5rem;
-    border: 1px solid #aaa;
-    overflow: hidden;
-  }
-
-  .avatar-preview {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  .skills { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+  .skills > :not(.skill) { grid-column: 1 / -1; }
+  .skill label { font-weight: normal; }
+  .skill input { margin-right: .45rem; }
+  .avatar-preview { display: block; width: 8rem; margin-top: .75rem; border: 3px double var(--gold); }
+  @media (min-width: 45rem) {
+    .identity, .class-row, .feat-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 1rem;
+      align-items: end;
+    }
+    .class-row { grid-template-columns: 1fr 1.2fr 7rem auto; }
+    .feat-row { grid-template-columns: 1fr auto; }
+    :is(.identity, .class-row, .feat-row) label { grid-row: 1; }
+    :is(.identity, .class-row, .feat-row) :is(input, select) { grid-row: 2; }
+    :is(.class-row, .feat-row) button { grid-row: 2; grid-column: -2; }
+    #hp-max { width: 8rem; }
   }
 </style>

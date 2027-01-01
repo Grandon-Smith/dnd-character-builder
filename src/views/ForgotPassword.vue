@@ -1,12 +1,12 @@
 <script setup>
+  import AuthLayout from '../components/AuthLayout.vue';
   import { computed, ref } from 'vue';
-  import { useRouter } from 'vue-router';
   import TextInput from '../components/TextInput.vue';
   import { validateEmail } from '../utils.js';
   import { useAuthStore } from '../store/authStore.js';
 
-  const router = useRouter();
   const authStore = useAuthStore();
+  authStore.setErrorMsg('');
 
   const usernameInput = ref({ textVal: '', hasError: false, errorMsg: '' });
   const emailInput = ref({ textVal: '', hasError: false, errorMsg: '' });
@@ -125,21 +125,16 @@
     }
   }
 
-  async function goToLogin() {
-    await router.push('/login');
-  }
 </script>
 
 <template>
-  <div class="forgot-password-screen-container">
-    <h1>Forgot Password</h1>
+  <AuthLayout title="Forgot Password">
     <form @submit.prevent="identityVerified ? resetPassword() : verifyIdentity()">
       <TextInput
         :errorMsg="usernameInput.errorMsg"
         :hasError="usernameInput.hasError"
         inputId="forgot-username"
         labelText="Username"
-        :showLabel="false"
         placeHolder="Username"
         :textInput="usernameInput.textVal"
         v-on:emitTextInput="(e) => setTextInputValue('usernameInput', e)"
@@ -150,8 +145,8 @@
         :hasError="emailInput.hasError"
         inputId="forgot-email"
         labelText="Email"
-        :showLabel="false"
-        placeHolder="Example@email.com"
+        autocomplete="email"
+        placeHolder="you@example.com"
         :textInput="emailInput.textVal"
         v-on:emitTextInput="(e) => setTextInputValue('emailInput', e)"
       />
@@ -162,87 +157,27 @@
         :hasError="passwordInput.hasError"
         inputId="forgot-password"
         inputType="password"
+        autocomplete="new-password"
         labelText="New Password"
-        :showLabel="false"
         placeHolder="New password"
         :textInput="passwordInput.textVal"
         v-on:emitTextInput="(e) => setTextInputValue('passwordInput', e)"
       />
 
-      <p v-if="authStore.errorMsg && authStore.errorMsg.length">
+      <p role="alert" v-if="authStore.errorMsg">
         {{ authStore.errorMsg }}
       </p>
-      <p v-if="successMsg" class="success-msg">{{ successMsg }}</p>
+      <p v-if="successMsg" role="status">{{ successMsg }}</p>
 
       <button
         :disabled="authStore.isFetching || (!identityVerified && !canSubmitIdentity)"
-        class="forgot-submit-btn btn-1"
+        class="btn-1"
         type="submit"
       >
         {{ identityVerified ? 'Update Password' : 'Verify Account' }}
       </button>
 
-      <p class="forgot-pass">
-        Remembered your password?
-        <router-link to="/login">Log in</router-link>
-      </p>
+      <p class="alternative"><router-link to="/login">Back to login</router-link></p>
     </form>
-  </div>
+  </AuthLayout>
 </template>
-
-<style scoped>
-  .forgot-password-screen-container {
-    background-image: url('../assets/login-bg.jpg');
-    background-size: cover;
-    height: 100%;
-    padding: 20% 0 0 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    overflow: auto;
-  }
-
-  .forgot-password-screen-container h1 {
-    font-weight: 800;
-    text-align: center;
-  }
-
-  form {
-    width: 100%;
-    max-width: 25em;
-    padding: 0 1.5em;
-    margin: 2em 0;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .forgot-submit-btn {
-    border-radius: 0.3rem;
-    width: 11em;
-    margin: 2rem auto 1rem auto;
-  }
-
-  .secondary-btn {
-    width: 10em;
-    margin: 0 auto;
-  }
-
-  .success-msg {
-    color: #0a5c22;
-    font-weight: 600;
-  }
-
-  .forgot-pass {
-    margin-bottom: 1rem;
-  }
-
-  @media only screen and (min-width: 350px) {
-    .forgot-password-screen-container {
-      padding: 20% 1.5rem 0 1.5rem;
-    }
-
-    form {
-      padding: 0 2rem;
-    }
-  }
-</style>

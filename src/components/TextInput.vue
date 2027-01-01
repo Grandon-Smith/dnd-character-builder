@@ -1,102 +1,54 @@
 <script setup>
-	const props = defineProps({
-		errorMsg: String,
-		hasError: { type: Boolean, required: false, default: false },
-		inputId: String,
-		inputType: { type: String, required: false, default: "text" },
-		labelText: { type: String, required: true },
-		maxLength: { type: Number, required: false, default: 30 },
-		placeHolder: { type: String, required: false },
-		showLabel: { type: Boolean, required: false, default: true },
-		textInput: { type: String, required: true },
-	});
+  import { ref } from 'vue';
 
-	const emit = defineEmits(["emitTextInput"]);
-
-	function handleInputChange(e) {
-		emit("emitTextInput", e);
-	}
+  defineProps({
+    errorMsg: String,
+    hasError: Boolean,
+    inputId: { type: String, required: true },
+    inputType: { type: String, default: 'text' },
+    labelText: { type: String, required: true },
+    maxLength: { type: Number, default: 30 },
+    placeHolder: String,
+    textInput: { type: String, required: true },
+    autocomplete: String,
+  });
+  defineEmits(['emitTextInput']);
+  const revealed = ref(false);
 </script>
 
 <template>
-	<div
-		class="input-wrapper"
-		:class="{ error: hasError }">
-		<label
-			for="username"
-			:class="{ hidden: !showLabel }"
-			>{{ labelText }}</label
-		>
-		<input
-			:id="inputId"
-			:maxlength="maxLength"
-			:placeholder="placeHolder"
-			:type="inputType"
-			:value="textInput"
-			@input="(e) => handleInputChange(e)" />
-		<Transition>
-			<p
-				v-if="hasError"
-				class="error-text"
-				:aria-hidden="!hasError">
-				{{ errorMsg }}
-			</p>
-		</Transition>
-	</div>
+  <div class="field">
+    <label :for="inputId">{{ labelText }}</label>
+    <div class="control">
+      <input
+        :id="inputId"
+        :maxlength="maxLength"
+        :placeholder="placeHolder"
+        :type="revealed ? 'text' : inputType"
+        :value="textInput"
+        :autocomplete="autocomplete"
+        :aria-invalid="hasError"
+        :aria-describedby="hasError ? `${inputId}-error` : undefined"
+        @input="$emit('emitTextInput', $event)"
+      />
+      <button v-if="inputType === 'password'" type="button"
+        :aria-label="revealed ? 'Hide password' : 'Show password'" @click="revealed = !revealed">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M2 12Q12 -3 22 12Q12 27 2 12Z" />
+          <circle cx="12" cy="12" r="3" />
+          <path v-if="revealed" d="M3 3L21 21" />
+        </svg>
+      </button>
+    </div>
+    <p v-if="hasError" :id="`${inputId}-error`" role="alert">{{ errorMsg }}</p>
+  </div>
 </template>
 
 <style scoped>
-	.input-wrapper {
-		padding-bottom: 1.25rem;
-		transition: all 0.3s ease;
-		position: relative;
-	}
-
-	label {
-		display: block;
-	}
-
-	input {
-		border: 1px solid var(--clr-black-1);
-		border-radius: 0.3rem;
-		font-size: 1.1rem;
-		padding: 0.5rem;
-		width: 100%;
-		position: relative;
-	}
-
-	label.hidden {
-		opacity: 0;
-	}
-
-	.error-text {
-		color: var(--clr-error-red);
-		position: absolute;
-		top: 4.25rem;
-		left: 1em;
-	}
-
-	.input-wrapper.error {
-		padding-bottom: 2.5rem;
-	}
-
-	.input-wrapper.error input {
-		border: 2px solid var(--clr-error-red);
-	}
-
-	.v-enter-active,
-	.v-leave-active {
-		transition: opacity 0.3s ease;
-	}
-
-	.v-enter-from,
-	.v-leave-to {
-		opacity: 0;
-	}
-
-	@media only screen and (min-width: 400px) {
-		.input-wrapper {
-			position: relative;
-		}
-	}
+  .field { text-align: left; }
+  .control { position: relative; margin-top: .3rem; }
+  input { padding: .7rem .85rem; }
+  .control:has(button) input { padding-right: 3rem; }
+  button { position: absolute; inset: 0 0 0 auto; width: 3rem; color: #68533b; display: grid; place-items: center; }
+  [aria-invalid='true'] { border-color: var(--red); }
 </style>

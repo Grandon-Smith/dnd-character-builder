@@ -86,7 +86,7 @@
 <template>
   <div class="character-sheet-container" v-if="characterData">
     <NavHeader :headerText="characterData.name" />
-    <div class="stats-sections-container">
+    <main class="page stats-sections-container">
       <CharacterHeading
         :characterData="characterData"
         :avatarSrc="avatarSrc"
@@ -103,58 +103,46 @@
       />
       <p v-if="hitPointsError" class="hit-points-error">{{ hitPointsError }}</p>
       <BaseStats :charData="characterData" />
-      <AbilityScoresTable
-        infoHeader="Ability Scores"
-        :infoArray="characterData.abilityScores"
-        :characterLevel="characterData.level"
-        :savingThrowProfs="characterData.savingThrowProficiencies"
-        :isSaving="characterStore.isFetching"
-        @save-ability-scores="onSaveAbilityScores"
-      />
-      <p v-if="abilityScoresError" class="ability-score-error">
-        {{ abilityScoresError }}
-      </p>
+      <div class="details">
+        <AbilityScoresTable
+          infoHeader="Ability Scores"
+          :infoArray="characterData.abilityScores"
+          :characterLevel="characterData.level"
+          :savingThrowProfs="characterData.savingThrowProficiencies"
+          :isSaving="characterStore.isFetching"
+          @save-ability-scores="onSaveAbilityScores"
+        />
+        <p v-if="abilityScoresError" class="ability-score-error">
+          {{ abilityScoresError }}
+        </p>
+        <FeatsTable infoHeader="Feats" :selectedFeats="characterData.feats" />
+        <EquipmentList
+          :characterData="characterData"
+          :isSaving="characterStore.isFetching"
+        />
+        <AttacksTable infoHeader="Attacks" />
+      </div>
       <SkillsTable
         infoHeader="Skills"
         :characterLevel="characterData.level"
         :skillProfs="characterData.skillProficiencies"
         :abilityScores="characterData.abilityScores"
       />
-      <FeatsTable infoHeader="Feats" :selectedFeats="characterData.feats" />
-      <EquipmentList
-        :characterData="characterData"
-        :isSaving="characterStore.isFetching"
-      />
-      <AttacksTable />
-    </div>
+    </main>
   </div>
 </template>
 
-<style scoped lang="scss">
-  .character-sheet-container {
-    background-image: url('../assets/login-bg.jpg');
-    background-size: cover;
-    width: 100%;
-  }
-
-  .stats-sections-container {
+<style scoped>
+  .stats-sections-container, .details {
     display: grid;
-    grid-template-columns: 1fr;
-    padding: 0.5rem 0.25rem;
-
-    & > * {
-      min-width: 0;
-      margin-bottom: 1.5rem;
-    }
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.4rem;
+    align-items: start;
   }
-
-  .ability-score-error {
-    color: #b00020;
-    margin: -1rem 0.5rem 0.5rem 0.5rem;
-  }
-
-  .hit-points-error {
-    color: #b00020;
-    margin: -1rem 0.5rem 0.5rem 0.5rem;
+  .stats-sections-container > * { grid-column: 1 / -1; min-width: 0; }
+  .ability-score-error, .hit-points-error { color: var(--red); }
+  @media (min-width: 52rem) {
+    .stats-sections-container { grid-template-columns: 1.7fr 1fr; }
+    .stats-sections-container > .details, .stats-sections-container > .info-block-container { grid-column: auto; }
   }
 </style>

@@ -1,6 +1,7 @@
 <script setup>
   import { computed, ref } from 'vue';
   import { ASSET_BASE_URL } from '../services/characters.js';
+  import CharacterProfileImage from './CharacterProfileImage.vue';
   import ConfirmPopover from './ConfirmPopover.vue';
 
   const props = defineProps({
@@ -51,10 +52,11 @@
         type="button"
         class="menu-btn"
         :disabled="busy"
+        :aria-expanded="showMenu"
         aria-label="Character actions"
         @click="toggleMenu"
       >
-        ...
+        •••
       </button>
       <div v-if="showMenu" class="dropdown-menu">
         <button
@@ -68,15 +70,8 @@
       </div>
     </div>
 
-    <router-link class="character-container" :to="'/character-sheet/' + characterObj._id">
-      <div class="character-img-wrapper">
-        <img
-          v-if="avatarSrc"
-          :src="avatarSrc"
-          alt="Character avatar"
-          class="avatar-img"
-        />
-      </div>
+    <router-link class="character-container panel" :to="'/character-sheet/' + characterObj._id">
+      <CharacterProfileImage :avatar-src="avatarSrc" />
       <div class="character-info-container">
         <h3>{{ characterObj.name }}</h3>
         <p>
@@ -101,105 +96,25 @@
   </article>
 </template>
 
-<style scoped lang="scss">
-  .card-shell {
-    position: relative;
-  }
-
+<style scoped>
+  .card-shell { position: relative; }
   .character-container {
-    border: 1px solid var(--clr-black-1);
-    border-radius: 8px;
-    background-color: #ffffff;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    margin: 0 auto;
-    padding: 0.75em;
-    max-width: 22rem;
-    min-width: 15rem;
-    width: 100%;
-    transition: transform 0.2s;
-
-    &:hover {
-      transform: scale(1.05);
-    }
-  }
-
-  .card-actions {
-    position: absolute;
-    top: 0.5rem;
-    right: 0.5rem;
-    z-index: 2;
-  }
-
-  .menu-btn {
-    width: 2rem;
-    height: 2rem;
-    border-radius: 999px;
-    border: 1px solid #bdbdbd;
-    background-color: #fff;
-    line-height: 0;
-    font-size: 1.1rem;
-  }
-
-  .dropdown-menu {
-    position: absolute;
-    top: 2.2rem;
-    right: 0;
-    background: #fff;
-    border: 1px solid #bbb;
-    border-radius: 0.35rem;
-    min-width: 8rem;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
-  }
-
-  .dropdown-item {
-    width: 100%;
-    padding: 0.5rem 0.75rem;
-    text-align: left;
-    border: none;
-    background: transparent;
-  }
-
-  .dropdown-item:hover {
-    background-color: #f6eaea;
-  }
-
-  .character-img-wrapper {
-    width: 30%;
-    aspect-ratio: 1/1;
-    background-color: pink;
-    overflow: hidden;
-  }
-
-  .avatar-img {
-    width: 100%;
+    gap: 1rem;
+    padding-right: 2.8rem;
     height: 100%;
-    object-fit: cover;
-  }
-
-  .character-info-container {
-    margin-top: 0.75rem;
+    color: var(--ink);
     text-align: left;
-    width: 100%;
+    text-decoration: none;
+    text-transform: capitalize;
+    overflow-wrap: anywhere;
+    border-top: 3px solid var(--red);
   }
-
-  .character-info-container h3 {
-    font-weight: 500;
-    line-height: 1.25rem;
-  }
-
-  @media only screen and (min-width: 400px) {
-    .character-container {
-      flex-direction: row;
-      align-items: center;
-      margin: 0 auto;
-      padding: 1rem;
-    }
-    .character-info-container {
-      text-align: left;
-      margin-left: 3%;
-      margin-top: 0;
-    }
-  }
+  .character-container:hover { background: #fff8e7; }
+  .card-actions { position: absolute; top: .4rem; right: .4rem; }
+  .menu-btn { width: 2.25rem; height: 2.25rem; }
+  .dropdown-menu { position: absolute; right: 0; background: var(--paper); border: 1px solid var(--line); z-index: 2; }
+  .dropdown-item { padding: .6rem 1rem; }
+  .dropdown-item:hover, .menu-btn:hover { background: var(--sage); }
 </style>

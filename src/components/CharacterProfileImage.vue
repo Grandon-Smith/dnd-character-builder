@@ -18,24 +18,15 @@
   </div>
 </template>
 
-<style scoped lang="scss">
+<style scoped>
   .img-container {
-    background-color: black;
-    width: clamp(5rem, 40%, 12rem);
-    aspect-ratio: 1 / 1;
-    margin: 1.5rem auto;
+    width: clamp(4rem, 10vw, 6rem);
+    flex: none;
+    aspect-ratio: 1;
     overflow: hidden;
+    background: #dfcba2 url('/d20.svg') center / 56% no-repeat;
+    border: 3px double var(--gold);
+    border-radius: 50%;
   }
-
-  .avatar-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  @media only screen and (min-width: 600px) {
-    .img-container {
-      margin: 0;
-    }
-  }
+  img { width: 100%; height: 100%; object-fit: cover; }
 </style>

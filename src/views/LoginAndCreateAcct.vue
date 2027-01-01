@@ -1,6 +1,7 @@
 <script setup>
+  import AuthLayout from '../components/AuthLayout.vue';
   import TextInput from '../components/TextInput.vue';
-  import { ref, watch } from 'vue';
+  import { ref } from 'vue';
   import { validateEmail } from '../utils.js';
   import { useRoute, useRouter } from 'vue-router';
   import { useAuthStore } from '../store/authStore.js';
@@ -8,6 +9,7 @@
   const route = useRoute();
   const router = useRouter();
   const authStore = useAuthStore();
+  authStore.setErrorMsg('');
 
   const isCreateAcctPage = ref(route.path === '/create-account');
 
@@ -131,28 +133,18 @@
     }
   }
 
-  watch(
-    () => route.path,
-    (newPath) => {
-      isCreateAcctPage.value = newPath === '/create-account';
-    },
-  );
 </script>
 
 <template>
-  <div class="login-screen-container">
-    <h1>
-      {{ isCreateAcctPage ? 'Welcome New Adventurer!' : 'Welcome Back Adventurer' }}
-    </h1>
+  <AuthLayout :title="isCreateAcctPage ? 'Create Account' : 'Welcome Back'">
     <form @submit.prevent="submitLoginForm">
       <TextInput
         v-if="isCreateAcctPage"
         :errorMsg="usernameInput.errorMsg"
         :hasError="usernameInput.hasError"
         inputId="username"
-        labelText="username"
-        :showLabel="false"
-        placeHolder="Name"
+        labelText="Username"
+        placeHolder="Choose a username"
         :textInput="usernameInput.textVal"
         v-on:emitTextInput="(e) => setTextInputValue('usernameInput', e)"
       />
@@ -161,91 +153,43 @@
         :hasError="emailInput.hasError"
         inputId="email"
         labelText="Email"
-        :showLabel="false"
         :maxLength="75"
-        placeHolder="Example@email.com"
+        autocomplete="email"
+        placeHolder="you@example.com"
         :textInput="emailInput.textVal"
         v-on:emitTextInput="(e) => setTextInputValue('emailInput', e)"
       />
       <TextInput
         :textInput="passwordInput.textVal"
         labelText="Password"
-        :showLabel="false"
         inputType="password"
+        :autocomplete="isCreateAcctPage ? 'new-password' : 'current-password'"
         inputId="password"
         :maxLength="20"
-        placeHolder="Password"
+        placeHolder="Enter your password"
         :hasError="passwordInput.hasError"
         :errorMsg="passwordInput.errorMsg"
         v-on:emitTextInput="(e) => setTextInputValue('passwordInput', e)"
       />
-      <p v-if="authStore.errorMsg && authStore.errorMsg.length">
+      <p role="alert" v-if="authStore.errorMsg">
         {{ authStore.errorMsg }}
+      </p>
+      <p v-if="!isCreateAcctPage" class="forgot">
+        <router-link to="/forgot-password">Forgot password?</router-link>
       </p>
       <button
         :disabled="authStore.isFetching"
-        class="login-submit-btn btn-1"
+        class="btn-1"
         type="submit"
       >
         {{ isCreateAcctPage ? 'Create Account' : 'Log in' }}
       </button>
-      <p class="forgot-pass" v-if="isCreateAcctPage">
-        Have an account?
-        <router-link to="/login">Log in</router-link>
+      <p v-if="isCreateAcctPage" class="alternative">
+        Already have an account? <router-link to="/login">Log in</router-link>
       </p>
-      <p class="forgot-pass">
-        <router-link to="/forgot-password">Forgot password?</router-link>
-      </p>
-      <p v-if="!isCreateAcctPage">
-        Don't have an account?
-        <router-link to="/create-account">Sign up</router-link>
+      <p v-else class="alternative">
+        New adventurer? <router-link to="/create-account">Create account</router-link>
       </p>
     </form>
-  </div>
+  </AuthLayout>
 </template>
-
-<style scoped>
-  .login-screen-container {
-    background-image: url('../assets/login-bg.jpg');
-    background-size: cover;
-    height: 100%;
-    padding: 20% 0 0 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    overflow: auto;
-  }
-
-  .login-screen-container h1 {
-    font-weight: 800;
-    text-align: center;
-  }
-
-  form {
-    width: 100%;
-    max-width: 25em;
-    padding: 0 1.5em;
-    margin: 2em 0;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .login-submit-btn {
-    border-radius: 0.3rem;
-    width: 8em;
-    margin: 2rem auto 1rem auto;
-  }
-
-  .forgot-pass {
-    margin-bottom: 1rem;
-  }
-
-  @media only screen and (min-width: 350px) {
-    .login-screen-container {
-      padding: 20% 1.5rem 0 1.5rem;
-    }
-    form {
-      padding: 0 2rem;
-    }
-  }
-</style>

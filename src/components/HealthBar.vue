@@ -163,6 +163,7 @@
       <button
         type="button"
         class="hp-handle"
+        aria-label="Drag to adjust health"
         :style="{ left: handleLeftPercent + '%' }"
         :disabled="isSaving"
         @pointerdown.prevent="startHandleDrag"
@@ -178,12 +179,13 @@
 
   .health-slider-shell {
     position: relative;
+    margin-top: .5rem;
     width: 100%;
     padding-bottom: 1rem;
   }
 
   .health-bar-wrapper {
-    background-color: rgb(132, 0, 0);
+    background-color: #4c362d;
     position: relative;
     height: 1.75rem;
     width: 100%;
@@ -191,7 +193,7 @@
     overflow: hidden;
 
     .current-health-bar {
-      background-color: rgb(255, 64, 64);
+      background: linear-gradient(#ac3829, var(--red));
       height: 100%;
       transition: width 0.15s ease;
     }
@@ -242,12 +244,13 @@
 
   .hp-handle {
     position: absolute;
-    top: 2.15rem;
+    top: 1.45rem;
+    touch-action: none;
     width: 0.8rem;
     height: 0.8rem;
     border-radius: 50%;
     background: #fff;
-    border: 2px solid rgb(255, 64, 64);
+    border: 2px solid var(--red);
     transform: translateX(-50%);
     cursor: grab;
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);

@@ -66,7 +66,7 @@
       <h3>{{ classDisplay }}</h3>
       <h3>{{ levelDisplay }}</h3>
       <h3>Background: {{ props.characterData.background || 'acolyte' }}</h3>
-      <h3>Add inspiration up here. btn to add it?</h3>
+      <h3>Race: {{ characterData.race }}</h3>
     </div>
     <CharacterProfileImage :avatar-src="props.avatarSrc" />
 
@@ -84,26 +84,11 @@
   </section>
 </template>
 
-<style scoped lang="scss">
-  .heading-section {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-  }
-
-  .avatar-controls {
-    margin-bottom: 1rem;
-  }
-
-  .avatar-error {
-    color: #b00020;
-  }
-
-  @media only screen and (min-width: 600px) {
-    .heading-section {
-      flex-direction: row;
-      gap: 1rem;
-      padding: 0.5rem;
-    }
-  }
+<style scoped>
+  .heading-section { display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap; }
+  .heading-section > * { min-width: 0; }
+  .img-container { order: -1; }
+  h3 { font-size: 1rem; line-height: 1.6; }
+  .avatar-controls { margin-left: auto; }
+  .avatar-error { color: var(--red); }
 </style>

@@ -100,18 +100,20 @@
 </script>
 
 <template>
-  <section class="info-block-container">
-    <h2>{{ infoHeader }}</h2>
-    <button class="edit-btn" :disabled="isSaving" @click="handleActionClick">
-      {{ actionLabel }}
-    </button>
-    <p v-if="validationError" class="validation-error">{{ validationError }}</p>
-    <div class="ability-table-wrapper">
+  <section class="info-block-container panel">
+    <div class="table-header-row">
+      <h2>{{ infoHeader }}</h2>
+      <button class="secondary" :disabled="isSaving" @click="handleActionClick">
+        {{ actionLabel }}
+      </button>
+    </div>
+    <p v-if="validationError" role="alert">{{ validationError }}</p>
+    <div class="table-scroll">
       <table class="ability-table">
         <thead>
           <tr>
-            <th>Score</th>
             <th>Ability</th>
+            <th>Score</th>
             <th>Modifier</th>
             <th>Saves</th>
           </tr>
@@ -130,7 +132,7 @@
                 min="3"
                 max="24"
                 step="1"
-                class="score-input"
+                :aria-label="key" class="score-input"
               />
               <span v-else>{{ value }}</span>
             </td>
@@ -157,52 +159,6 @@
   </section>
 </template>
 
-<style scoped lang="scss">
-  .info-block-container {
-    position: relative;
-
-    .validation-error {
-      color: #b00020;
-      margin: 0.25rem 0.5rem 0.5rem 0.5rem;
-    }
-
-    .score-input {
-      width: 4.5rem;
-    }
-
-    .edit-btn {
-      position: absolute;
-      right: 0.5rem;
-      top: 0.5rem;
-    }
-    .ability-table-wrapper {
-      overflow-x: auto;
-
-      .ability-table {
-        text-align: center;
-        border-spacing: 0.5rem;
-        min-width: 300px; // or whatever width triggers overflow
-        width: 100%;
-
-        & td,
-        th {
-          padding: 0.25rem 0.5rem;
-          text-transform: capitalize;
-        }
-
-        & td:first-of-type {
-          background-color: #dddddd;
-        }
-
-        & td:not(:first-of-type) {
-          background-color: #fff;
-        }
-
-        & tr > td:first-of-type,
-        tr > th:first-of-type {
-          text-align: right;
-        }
-      }
-    }
-  }
+<style scoped>
+  .score-input { width: 4.5rem; padding: .25rem; }
 </style>

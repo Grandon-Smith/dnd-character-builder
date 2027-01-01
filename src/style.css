@@ -1,125 +1,199 @@
-@import url('https://fonts.googleapis.com/css2?family=Alegreya+SC:ital,wght@0,400;0,500;0,700;0,800;0,900;1,400;1,500;1,700;1,800;1,900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Alegreya+SC:ital,wght@0,400;0,500;0,700;0,800;0,900;1,400;1,500;1,700;1,800;1,900&family=Alegreya+Sans:ital,wght@0,100;0,300;0,400;0,500;0,700;0,800;0,900;1,100;1,300;1,400;1,500;1,700;1,800;1,900&display=swap');
+@font-face {
+  font-family: Cinzel;
+  src: url("./assets/Cinzel.ttf") format("truetype");
+  font-weight: 600;
+  font-display: swap;
+}
+
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  -webkit-text-size-adjust: 100%;
+  --ink: #30231b;
+  --red: #80261c;
+  --gold: #aa793c;
+  --line: #ba9965;
+  --leaf: #fffaedaa;
+  --sage: #81874429;
+  --paper: #f4e5c5 url("./assets/vellum.webp") center / cover;
+  --display: 600 1rem/1.25 Cinzel, Georgia, serif;
+  color: var(--ink);
+  font:
+    100%/1.5 Georgia,
+    "Times New Roman",
+    serif;
+  accent-color: var(--red);
 }
 
 *,
 *::before,
 *::after {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
 }
-
-:root {
-  --clr-black-1: #281b1a;
-  --clr-black-2: #211711;
-  --clr-grey-1: #f9cde6;
-  --clr-red-1: #cd1c10;
-  --clr-error-red: #ff193f;
-  /* --clr-error-red: #af001e; */
-
-  --clr-font-main: var(--clr-black-1);
-  --clr-font-accent: var(--clr-red-1);
-}
-
 body {
-  background-color: rgb(255, 255, 255);
-  height: 100vh;
-  width: 100%;
-  font-size: 100%;
+  min-height: 100vh;
+  background: var(--paper) fixed;
 }
-
-#app {
-  color: var(--clr-font-main);
-  font-size: 1rem;
-  font-family: 'Alegreya Sans', sans-serif;
-  height: 100%;
-  position: relative;
-  min-width: 275px;
-}
-
 h1,
 h2,
 h3,
-h4,
-h5 {
-  font-family: 'Alegreya SC', serif;
-  font-weight: 400;
-  font-style: normal;
+legend {
+  font: var(--display);
+  color: var(--red);
+  overflow-wrap: anywhere;
 }
-
 h1 {
-  font-size: clamp(1.5rem, 0.912rem + 2.941vw, 2.75rem);
+  font-size: clamp(1.6rem, 4vw, 2.45rem);
 }
-
-h2 {
-  font-size: clamp(1.15rem, 0.703rem + 2.235vw, 2.1rem);
+h2,
+legend {
+  font-size: clamp(1.15rem, 3vw, 1.5rem);
 }
-
 h3 {
-  font-size: clamp(1rem, 0.624rem + 1.882vw, 1.8rem);
+  font-size: 1.2rem;
 }
-
-h4 {
-  font-size: clamp(0.9rem, 0.641rem + 1.294vw, 1.45rem);
-}
-
-h5 {
-  font-size: clamp(0.85rem, 0.662rem + 0.941vw, 1.25rem);
-}
-
-p {
-  font-size: clamp(0.95rem, 0.903rem + 0.235vw, 1.05rem);
-}
-
 ul {
   list-style: none;
-  padding: 0;
-  margin: 0;
 }
-
-a {
-  font-family: 'Alegreya Sans', sans-serif;
-  text-decoration: none;
-  color: var(--clr-font-main);
-}
-
+a,
 button {
-  border: none;
-  background-color: transparent;
-  color: inherit;
+  color: var(--red);
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  color: #b33620;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button,
+summary {
   cursor: pointer;
-  font-size: 1rem;
-  font-family: inherit;
-  transition: all 0.2s ease;
+}
+button {
+  background: none;
+  border: 0;
+}
+:focus-visible {
+  outline: 3px solid #286660;
+  outline-offset: 3px;
+}
+:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+label {
+  display: block;
+  font-weight: bold;
+}
+:where(input:not([type="checkbox"]), select) {
+  border: 1px solid #ad8e62;
+  border-radius: 3px;
+  background: #fffcf4c9;
+  color: var(--ink);
+  width: 100%;
+  min-width: 0;
+  padding: 0.58rem 0.75rem;
+  box-shadow: inset 0 2px 4px #5635090e;
+}
+input::placeholder {
+  color: #776a60;
+}
+input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  vertical-align: middle;
+}
+input[type="file"] {
+  font-size: 0.9rem;
+}
+.btn-1,
+.secondary {
+  display: inline-block;
+  text-align: center;
+  text-decoration: none;
+  font: var(--display);
+  letter-spacing: 0.045em;
+  padding: 0.75em 1.25em;
+  border-radius: 3px;
+  border: 1px solid #652118;
+  box-shadow:
+    inset 0 0 0 3px #822219,
+    inset 0 0 0 4px #e2b772ae,
+    0 2px 4px #42240938;
+  background: linear-gradient(#a23524, #7a1915);
+  color: #fff6dc;
+}
+.secondary {
+  color: var(--red);
+  background: var(--leaf);
+  box-shadow: none;
+}
+.btn-1:enabled:hover,
+a.btn-1:hover {
+  filter: brightness(1.16);
+  color: white;
+}
+.secondary:enabled:hover {
+  background: #fff8de;
+}
+.error-text,
+[role="alert"] {
+  color: #911b12;
+  font-weight: bold;
+}
+.page {
+  width: min(70rem, 94%);
+  margin: 2rem auto;
+}
+.panel {
+  background: var(--leaf);
+  border: 1px solid var(--line);
+  padding: clamp(0.8rem, 2vw, 1.5rem);
+  box-shadow: 0 3px 8px #53340c15;
 }
 
-.btn-1 {
-  background-color: dodgerblue;
-  color: #fff;
-  padding: 0.75em 1em;
+/* Shared sourcebook tables */
+.table-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
 }
-
-.btn-1:hover,
-.btn-1:focus {
-  background-color: var(--clr-black-2);
-  color: #fff;
+.table-header-row button {
+  font-size: 0.85rem;
+  text-transform: capitalize;
+  padding: 0.55rem 0.85rem;
 }
-.btn-1:disabled {
-  cursor: initial;
-  background-color: #7e7e7e;
+.table-scroll {
+  overflow-x: auto;
+  margin-top: 0.75rem;
 }
-
-@media only screen and (min-width: 500px) {
-  #app {
-    font-size: 1.1rem;
-  }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+th,
+td {
+  padding: 0.45rem 0.6rem;
+  vertical-align: top;
+}
+th {
+  color: var(--red);
+  border-bottom: 2px solid var(--gold);
+}
+tbody tr:nth-child(odd) {
+  background: var(--sage);
+}
+:is(.skills-table, .ability-table) :is(td, th):not(:first-child) {
+  text-align: center;
+}
+.ability-table td:first-child {
+  text-transform: capitalize;
+}
+.feats-table td:nth-child(3) {
+  min-width: 13rem;
 }

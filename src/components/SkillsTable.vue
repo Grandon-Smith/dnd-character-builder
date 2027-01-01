@@ -23,9 +23,9 @@
 </script>
 
 <template>
-  <section class="info-block-container">
+  <section class="info-block-container panel">
     <h2>{{ infoHeader }}</h2>
-    <div class="skills-table-wrapper">
+    <div class="table-scroll">
       <table class="skills-table">
         <thead>
           <tr>
@@ -43,39 +43,3 @@
     </div>
   </section>
 </template>
-
-<style scoped lang="scss">
-  .info-block-container {
-    position: relative;
-  }
-
-  .skills-table-wrapper {
-    overflow-x: auto;
-
-    .skills-table {
-      text-align: center;
-      border-spacing: 0.5rem;
-      min-width: 300px; // or whatever width triggers overflow
-      width: 100%;
-
-      & td,
-      th {
-        padding: 0.25rem 0.5rem;
-        text-transform: capitalize;
-      }
-
-      & td:first-of-type {
-        background-color: #dddddd;
-      }
-
-      & td:not(:first-of-type) {
-        background-color: #fff;
-      }
-
-      & tr > td:first-of-type,
-      tr > th:first-of-type {
-        text-align: right;
-      }
-    }
-  }
-</style>
