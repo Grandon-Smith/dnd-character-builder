@@ -9,6 +9,7 @@
   const defaultCharacter = {
     name: '',
     race: 'elf',
+    subrace: '',
     classes: [{ name: 'wizard', level: 1 }],
     level: 1,
     abilityScores: {

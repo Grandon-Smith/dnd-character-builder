@@ -42,7 +42,7 @@
 
 <template>
   <AuthLayout title="Welcome Back">
-    <form @submit.prevent="submitLoginForm">
+    <form class="auth-form" @submit.prevent="submitLoginForm">
       <TextInput
         :errorMsg="emailInput.errorMsg"
         :hasError="emailInput.hasError"
@@ -69,17 +69,17 @@
       <p role="alert" v-if="authStore.errorMsg">
         {{ authStore.errorMsg }}
       </p>
-      <p class="forgot">
+      <p class="auth-form__recovery">
         <router-link to="/forgot-password">Forgot password?</router-link>
       </p>
       <button
         :disabled="authStore.isFetching"
-        class="btn-1"
+        class="button button--primary"
         type="submit"
       >
         Log in
       </button>
-      <p class="alternative">
+      <p class="auth-form__alternative">
         New adventurer? <router-link to="/create-account">Create account</router-link>
       </p>
     </form>

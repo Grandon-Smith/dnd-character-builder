@@ -41,13 +41,16 @@ export const getReferenceMagicItems = asyncHandler(async (_req, res) => {
 });
 
 export const getReferenceBootstrap = asyncHandler(async (_req, res) => {
-  const [classes, races, skills, feats, equipment, magicItems] = await Promise.all([
+  const [classes, races, skills, feats, equipment, magicItems, backgrounds, subclasses, racialTraits] = await Promise.all([
     getCollectionData('reference_classes'),
     getCollectionData('reference_races'),
     getCollectionData('reference_skills'),
     getCollectionData('reference_feats'),
     getCollectionData('reference_equipment'),
     getCollectionData('reference_magic-items'),
+    getCollectionData('reference_backgrounds'),
+    getCollectionData('reference_subclasses'),
+    getCollectionData('reference_racial_traits'),
   ]);
 
   return res.status(200).json({
@@ -58,6 +61,9 @@ export const getReferenceBootstrap = asyncHandler(async (_req, res) => {
       feats,
       equipment,
       magicItems,
+      backgrounds,
+      subclasses,
+      racialTraits,
     },
   });
 });

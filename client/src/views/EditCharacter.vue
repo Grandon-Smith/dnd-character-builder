@@ -52,6 +52,7 @@
     return {
       name: source.name || '',
       race: source.race || 'elf',
+      subrace: source.subrace || '',
       classes: source.classes?.map((cls) => ({
         name: cls.name,
         subclass: cls.subclass,
@@ -81,6 +82,9 @@
         ? [...source.skillProficiencies]
         : [],
       feats: Array.isArray(source.feats) ? [...source.feats] : [],
+      scoresAreRaw: source.scoresAreRaw === true,
+      equipped: (source.equipped || []).map(entry => ({ ...entry })),
+      featAbilityChoices: { ...(source.featAbilityChoices || {}) },
       savingThrowProficiencies: Array.isArray(source.savingThrowProficiencies)
         ? [...source.savingThrowProficiencies]
         : [],
@@ -138,6 +142,7 @@
 <template>
   <CharacterForm
     v-if="formReady"
+    editing
     headerText="Edit Character"
     submitLabel="Save Character"
     :initialCharacter="initialCharacter"

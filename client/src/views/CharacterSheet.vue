@@ -9,6 +9,7 @@
   import CharacterHeading from '../components/CharacterHeading.vue';
   import HealthBar from '../components/HealthBar.vue';
   import BaseStats from '../components/BaseStats.vue';
+  import { scoreBreakdown } from '../utils/abilityScores.js';
   import AbilityScoresTable from '../components/AbilityScoresTable.vue';
   import SkillsTable from '../components/SkillsTable.vue';
   import FeatsTable from '../components/FeatsTable.vue';
@@ -19,7 +20,13 @@
   const referenceStore = useReferenceStore();
   const route = useRoute();
   // Selected character comes from store cache to keep view rendering reactive.
-  const characterData = computed(() => characterStore.selectedCharacterData);
+  const breakdown = computed(() => scoreBreakdown(characterStore.selectedCharacterData || {}, referenceStore));
+  const characterData = computed(() => {
+    const character = characterStore.selectedCharacterData;
+    if (!character) return null;
+    const abilityScores = Object.fromEntries(Object.entries(breakdown.value).map(([stat, row]) => [stat, row.total]));
+    return { ...character, abilityScores };
+  });
   const avatarError = ref('');
   const abilityScoresError = ref('');
   const hitPointsError = ref('');
@@ -92,9 +99,9 @@
 </script>
 
 <template>
-  <div class="character-sheet-container" v-if="characterData">
+  <div class="character-sheet" v-if="characterData">
     <NavHeader :headerText="characterData.name" />
-    <main class="page stats-sections-container">
+    <main class="page character-sheet__layout">
       <CharacterHeading
         :characterData="characterData"
         :avatarSrc="avatarSrc"
@@ -109,25 +116,26 @@
         :isSaving="characterStore.isFetching"
         @save-hit-points="onSaveHitPoints"
       />
-      <p v-if="hitPointsError" class="hit-points-error">{{ hitPointsError }}</p>
+      <p v-if="hitPointsError" class="u-error">{{ hitPointsError }}</p>
       <BaseStats :charData="characterData" />
       <p v-if="referenceStore.errorMsg" role="alert">{{ referenceStore.errorMsg }}</p>
-      <div class="details">
+      <div class="character-sheet__details">
         <AbilityScoresTable
           infoHeader="Ability Scores"
-          :infoArray="characterData.abilityScores"
+          :breakdown="breakdown"
           :characterLevel="characterData.level"
+          :characterClasses="characterData.classes"
           :savingThrowProfs="characterData.savingThrowProficiencies"
-          :isSaving="characterStore.isFetching"
+          :isSaving="characterStore.isFetching || !referenceStore.loaded"
           @save-ability-scores="onSaveAbilityScores"
         />
-        <p v-if="abilityScoresError" class="ability-score-error">
+        <p v-if="abilityScoresError" class="u-error">
           {{ abilityScoresError }}
         </p>
-        <FeatsTable infoHeader="Feats" :selectedFeats="characterData.feats" />
+        <FeatsTable infoHeader="Feats" :selectedFeats="characterData.feats" :abilityChoices="characterData.featAbilityChoices" />
         <AttacksTable infoHeader="Attacks" :characterData="characterData" />
       </div>
-      <SkillsTable
+      <SkillsTable class="character-sheet__skills"
         infoHeader="Skills"
         :characterLevel="characterData.level"
         :skillProfs="characterData.skillProficiencies"
@@ -142,16 +150,15 @@
 </template>
 
 <style scoped>
-  .stats-sections-container, .details {
+  .character-sheet__layout, .character-sheet__details {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 1.4rem;
     align-items: start;
   }
-  .stats-sections-container > * { grid-column: 1 / -1; min-width: 0; }
-  .ability-score-error, .hit-points-error { color: var(--red); }
+  .character-sheet__layout > * { grid-column: 1 / -1; min-width: 0; }
   @media (min-width: 52rem) {
-    .stats-sections-container { grid-template-columns: 1.7fr 1fr; }
-    .stats-sections-container > .details, .stats-sections-container > .info-block-container { grid-column: auto; }
+    .character-sheet__layout { grid-template-columns: 1.7fr 1fr; }
+    .character-sheet__layout > .character-sheet__details, .character-sheet__layout > .character-sheet__skills { grid-column: auto; }
   }
 </style>

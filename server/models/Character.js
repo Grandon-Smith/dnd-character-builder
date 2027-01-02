@@ -1,14 +1,28 @@
 import mongoose, { Schema } from 'mongoose';
 
 // Embedded scores keep core stats together and avoid extra joins/collections.
+function validateAbilityMaximum(ability) {
+  return function isWithinAbilityMaximum(value) {
+    const character = this.ownerDocument?.();
+    const hasLevelTwentyBarbarian = character?.classes?.some(
+      (characterClass) =>
+        characterClass.name === 'barbarian' && characterClass.level === 20,
+    );
+    const canReachTwentyFour = hasLevelTwentyBarbarian &&
+      (ability === 'strength' || ability === 'constitution');
+
+    return value <= (canReachTwentyFour ? 24 : 20);
+  };
+}
+
 const StatSchema = new mongoose.Schema(
   {
-    strength: { type: Number, required: true, min: 1 },
-    dexterity: { type: Number, required: true, min: 1 },
-    constitution: { type: Number, required: true, min: 1 },
-    intelligence: { type: Number, required: true, min: 1 },
-    wisdom: { type: Number, required: true, min: 1 },
-    charisma: { type: Number, required: true, min: 1 },
+    strength: { type: Number, required: true, min: 1, validate: validateAbilityMaximum('strength') },
+    dexterity: { type: Number, required: true, min: 1, validate: validateAbilityMaximum('dexterity') },
+    constitution: { type: Number, required: true, min: 1, validate: validateAbilityMaximum('constitution') },
+    intelligence: { type: Number, required: true, min: 1, validate: validateAbilityMaximum('intelligence') },
+    wisdom: { type: Number, required: true, min: 1, validate: validateAbilityMaximum('wisdom') },
+    charisma: { type: Number, required: true, min: 1, validate: validateAbilityMaximum('charisma') },
   },
   { _id: false },
 );
@@ -58,6 +72,7 @@ const Character = mongoose.model(
       },
       name: { type: String, required: true, trim: true, maxlength: 80 },
       race: { type: String, required: true, trim: true, maxlength: 80 },
+      subrace: { type: String, trim: true, maxlength: 80, default: '' },
       classes: {
         type: [ClassSchema],
         validate: {
@@ -69,6 +84,7 @@ const Character = mongoose.model(
       background: { type: String, required: true, trim: true, maxlength: 120 },
       alignment: { type: String, trim: true, maxlength: 40 },
       experiencePoints: { type: Number, default: 0, min: 0 },
+      scoresAreRaw: { type: Boolean, default: false },
       abilityScores: { type: StatSchema, required: true },
       hitPoints: { type: HitPointsSchema, required: true },
       armorClass: { type: Number, required: true, min: 0 },
@@ -76,6 +92,7 @@ const Character = mongoose.model(
       initiative: { type: Number, required: true },
       skillProficiencies: { type: [String], default: [] },
       feats: { type: [String], default: [] },
+      featAbilityChoices: { type: Map, of: String, default: {} },
       savingThrowProficiencies: { type: [String], default: [] },
       inventory: { type: [Schema.Types.Mixed], default: [] },
       equipped: { type: [EquippedItemSchema], default: [] },

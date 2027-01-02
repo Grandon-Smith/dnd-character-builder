@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <title>Hooded adventurer</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#815037"/><stop offset="1" stop-color="#f6ce83"/></linearGradient>
+    <linearGradient id="cloak"><stop stop-color="#132932"/><stop offset="1" stop-color="#558179"/></linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h160v160H0z"/>
+  <circle cx="80" cy="75" r="65" fill="#ffdf95" stroke="#fff2bc" stroke-width="3"/>
+  <path fill="#9e694a" d="M0 76l24-22 25 38 71-5 23-33 17 26v80H0z"/>
+  <path fill="#182632" d="M0 160l7-26 34-25-11-15 16-52 34-25 32 23 19 56-11 15 32 21 8 28z"/>
+  <path fill="url(#cloak)" stroke="#ca9c57" stroke-width="3" d="M25 102Q43 18 80 16q38 6 55 86l-21 19 4-39Q102 54 80 48 53 59 42 84l5 34z"/>
+  <path fill="#a86648" d="M51 75l29-18 29 18-5 21-24 19-23-19z"/>
+  <path fill="#432932" d="M51 75l29-18 29 18-23 8-6-4-21 6z"/>
+  <path fill="#ffe299" d="M59 76l15 4-7 2zm42 0-15 4 7 2zM80 24l5 9-5 10-5-10z"/>
+  <path fill="#762723" d="M41 96l40-6 37 9-38 34z"/>
+  <path fill="url(#cloak)" stroke="#c89c58" stroke-width="3" d="M-5 161l14-28 19-28 53 29 52-30 30 54M25 104l55 46 54-46"/>
+  <path fill="#eac071" d="M80 119l13 14-13 20-13-20z"/><path fill="#892d24" d="M80 125l7 9-7 11-7-11z"/>
+</svg>

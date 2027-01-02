@@ -54,7 +54,7 @@
 
 <template>
   <AuthLayout title="Create Account">
-    <form @submit.prevent="submitCreateAccountForm">
+    <form class="auth-form" @submit.prevent="submitCreateAccountForm">
       <TextInput
         :errorMsg="usernameInput.errorMsg"
         :hasError="usernameInput.hasError"
@@ -90,17 +90,17 @@
       <p role="alert" v-if="authStore.errorMsg">
         {{ authStore.errorMsg }}
       </p>
-      <p class="forgot">
+      <p class="auth-form__recovery">
         <router-link to="/forgot-password">Forgot password?</router-link>
       </p>
       <button
         :disabled="authStore.isFetching"
-        class="btn-1"
+        class="button button--primary"
         type="submit"
       >
         Create Account
       </button>
-      <p class="alternative">
+      <p class="auth-form__alternative">
         Already have an account? <router-link to="/login">Log in</router-link>
       </p>
     </form>

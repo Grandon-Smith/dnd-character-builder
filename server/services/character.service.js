@@ -25,6 +25,33 @@ const ABILITY_KEYS = [
 
 const ATTUNEMENT_LIMIT = 3;
 
+export function validateAbilityScoreLimits(abilityScores, classes = []) {
+  if (!abilityScores || typeof abilityScores !== 'object') {
+    throw new AppError('abilityScores payload is required.', 400);
+  }
+
+  const hasLevelTwentyBarbarian = classes.some(
+    (characterClass) =>
+      characterClass?.name === 'barbarian' &&
+      Number(characterClass.level) === 20,
+  );
+
+  for (const ability of ABILITY_KEYS) {
+    const score = Number(abilityScores[ability]);
+    const maximum = hasLevelTwentyBarbarian &&
+      (ability === 'strength' || ability === 'constitution')
+      ? 24
+      : 20;
+
+    if (!Number.isInteger(score) || score < 1 || score > maximum) {
+      throw new AppError(
+        `${ability} must be an integer between 1 and ${maximum} for this character.`,
+        400,
+      );
+    }
+  }
+}
+
 function toInventoryKey(value) {
   return String(value || '').trim();
 }
@@ -136,6 +163,7 @@ export async function createCharacterForUser(userId, payload) {
 
   // Derive class-based saving throws server-side so clients stay lightweight.
   const normalizedClasses = Array.isArray(payload.classes) ? payload.classes : [];
+  validateAbilityScoreLimits(payload.abilityScores, normalizedClasses);
   const primaryClass = normalizedClasses[0]?.name;
   const savingThrowProficiencies = await getSavingThrowsForPrimaryClass(primaryClass);
 
@@ -193,13 +221,7 @@ export async function updateAbilityScoresForUser(userId, characterId, abilitySco
     throw new AppError('abilityScores payload is required.', 400);
   }
 
-  for (const key of ABILITY_KEYS) {
-    const value = Number(abilityScores[key]);
-
-    if (!Number.isInteger(value) || value < 3 || value > 24) {
-      throw new AppError(`${key} must be an integer between 3 and 24.`, 400);
-    }
-  }
+  validateAbilityScoreLimits(abilityScores, ownedCharacter.classes);
 
   return updateCharacterAbilityScores(characterId, userId, {
     strength: Number(abilityScores.strength),
@@ -267,6 +289,7 @@ export async function updateCharacterForUser(userId, characterId, payload) {
   }
 
   const normalizedClasses = Array.isArray(payload.classes) ? payload.classes : [];
+  validateAbilityScoreLimits(payload.abilityScores, normalizedClasses);
   const computedLevel = normalizedClasses.reduce(
     (sum, cls) => sum + Number(cls?.level || 0),
     0,
@@ -277,8 +300,10 @@ export async function updateCharacterForUser(userId, characterId, payload) {
   const updatePayload = {
     name: payload.name,
     race: payload.race,
+    subrace: payload.subrace || '',
     classes: normalizedClasses,
     level: computedLevel,
+    scoresAreRaw: payload.scoresAreRaw === true,
     abilityScores: payload.abilityScores,
     hitPoints: payload.hitPoints,
     armorClass: payload.armorClass,
@@ -287,6 +312,7 @@ export async function updateCharacterForUser(userId, characterId, payload) {
     background: payload.background,
     skillProficiencies: payload.skillProficiencies,
     feats: payload.feats,
+    featAbilityChoices: payload.featAbilityChoices,
     savingThrowProficiencies:
       payload.savingThrowProficiencies && payload.savingThrowProficiencies.length
         ? payload.savingThrowProficiencies

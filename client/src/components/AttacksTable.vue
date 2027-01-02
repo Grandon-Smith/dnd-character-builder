@@ -102,10 +102,10 @@
 </script>
 
 <template>
-  <section class="info-block-container panel">
+  <section class="attacks-table panel">
     <h2>{{ infoHeader }}</h2>
-    <div class="table-scroll">
-      <table class="attacks-table">
+    <div class="u-scroll-x">
+      <table class="source-table attacks-table__table">
         <thead>
           <tr>
             <th>Attack Name</th>
