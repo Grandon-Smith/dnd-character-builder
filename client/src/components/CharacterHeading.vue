@@ -61,16 +61,16 @@
 </script>
 
 <template>
-  <section class="heading-section">
+  <section class="character-heading">
     <div>
       <h3>{{ classDisplay }}</h3>
       <h3>{{ levelDisplay }}</h3>
-      <h3>Background: {{ props.characterData.background || 'acolyte' }}</h3>
+      <h3>Background: {{ (characterData.background || 'acolyte').replaceAll('_', ' ') }}</h3>
       <h3>Race: {{ characterData.race }}</h3>
     </div>
-    <CharacterProfileImage :avatar-src="props.avatarSrc" />
+    <CharacterProfileImage class="character-heading__portrait" :avatar-src="props.avatarSrc" />
 
-    <div v-if="!props.avatarSrc" class="avatar-controls">
+    <div v-if="!props.avatarSrc" class="character-heading__upload">
       <label for="sheet-avatar-upload">Update Avatar</label>
       <input
         id="sheet-avatar-upload"
@@ -79,16 +79,15 @@
         :disabled="props.isSaving"
         @change="onAvatarFileChange"
       />
-      <p v-if="props.avatarError" class="avatar-error">{{ props.avatarError }}</p>
+      <p v-if="props.avatarError" class="u-error">{{ props.avatarError }}</p>
     </div>
   </section>
 </template>
 
 <style scoped>
-  .heading-section { display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap; }
-  .heading-section > * { min-width: 0; }
-  .img-container { order: -1; }
+  .character-heading { display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap; }
+  .character-heading > * { min-width: 0; }
+  .character-heading__portrait { order: -1; }
   h3 { font-size: 1rem; line-height: 1.6; }
-  .avatar-controls { margin-left: auto; }
-  .avatar-error { color: var(--red); }
+  .character-heading__upload { margin-left: auto; }
 </style>

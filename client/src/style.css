@@ -6,6 +6,7 @@
 }
 
 :root {
+  --focus-ring: 3px solid #286660;
   --ink: #30231b;
   --red: #80261c;
   --gold: #aa793c;
@@ -76,7 +77,7 @@ button {
   border: 0;
 }
 :focus-visible {
-  outline: 3px solid #286660;
+  outline: var(--focus-ring);
   outline-offset: 3px;
 }
 :disabled {
@@ -108,8 +109,7 @@ input[type="checkbox"] {
 input[type="file"] {
   font-size: 0.9rem;
 }
-.btn-1,
-.secondary {
+.button {
   display: inline-block;
   text-align: center;
   text-decoration: none;
@@ -125,20 +125,19 @@ input[type="file"] {
   background: linear-gradient(#a23524, #7a1915);
   color: #fff6dc;
 }
-.secondary {
+.button--secondary {
   color: var(--red);
   background: var(--leaf);
   box-shadow: none;
 }
-.btn-1:enabled:hover,
-a.btn-1:hover {
+.button--primary:enabled:hover,
+a.button--primary:hover {
   filter: brightness(1.16);
   color: white;
 }
-.secondary:enabled:hover {
+.button--secondary:enabled:hover {
   background: #fff8de;
 }
-.error-text,
 [role="alert"] {
   color: #911b12;
   font-weight: bold;
@@ -154,46 +153,93 @@ a.btn-1:hover {
   box-shadow: 0 3px 8px #53340c15;
 }
 
-/* Shared sourcebook tables */
-.table-header-row {
+/* Reusable controls and layout utilities; component details live in scoped styles. */
+.button--compact {
+  padding: 0.55rem 0.85rem;
+  font-size: 0.88rem;
+}
+.u-error {
+  color: var(--red);
+}
+.u-auto-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--column-min, 12rem)), 1fr)
+  );
+  gap: 0.5rem;
+}
+.u-split-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
 }
-.table-header-row button {
-  font-size: 0.85rem;
-  text-transform: capitalize;
-  padding: 0.55rem 0.85rem;
-}
-.table-scroll {
+.u-scroll-x {
   overflow-x: auto;
   margin-top: 0.75rem;
 }
-table {
+.u-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.form-section {
+  min-width: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.form-section > legend {
+  padding-right: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+:where(.form-section) label {
+  margin: 0.4rem 0 0.25rem;
+}
+
+/* Shared by Login, Create Account and Forgot Password. */
+.auth-form {
+  display: grid;
+  gap: 1.1rem;
+}
+.auth-form a {
+  font-weight: bold;
+}
+.auth-form__alternative {
+  border-top: 1px solid var(--line);
+  padding-top: 1.15rem;
+}
+.auth-form__recovery {
+  text-align: right;
+  font-size: 0.94rem;
+  margin-top: -0.55rem;
+}
+.auth-form .button {
+  font-size: 1.1rem;
+}
+
+.source-table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
 }
-th,
-td {
+.source-table :is(th, td) {
   padding: 0.45rem 0.6rem;
   vertical-align: top;
 }
-th {
+.source-table th {
   color: var(--red);
   border-bottom: 2px solid var(--gold);
 }
-tbody tr:nth-child(odd) {
+.source-table tbody tr:nth-child(odd) {
   background: var(--sage);
 }
-:is(.skills-table, .ability-table) :is(td, th):not(:first-child) {
+.source-table--numeric :is(td, th):not(:first-child) {
   text-align: center;
-}
-.ability-table td:first-child {
-  text-transform: capitalize;
-}
-.feats-table td:nth-child(3) {
-  min-width: 13rem;
 }

@@ -106,13 +106,31 @@ function extractAutoProficiencies(item) {
   return [...skills];
 }
 
-function normalizeReferenceOption(item) {
+function normalizeReferenceOption(item, skills, traits = []) {
+  const choices = item.skill_choices ?? item.skillChoices;
+  const racialChoices = traits.map(t => t.choices?.skill_proficiency).filter(Boolean);
+  const skillName = (key) => {
+    const normalized = key.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
+    return skills.find(skill => skill.key === normalized)?.name ?? key;
+  };
+  const pool = choices?.options ?? extractSkillPool(item);
+  const granted = [
+    ...extractAutoProficiencies(item),
+    ...(item.skill_proficiencies ?? []),
+    ...traits.flatMap(t => t.modifiers?.skill_proficiencies ?? []),
+  ];
   return {
     ...item,
     key: item?.key || item?.index || '',
-    skillChoices: extractSkillChoices(item),
-    skills: extractSkillPool(item),
-    autoProficiencies: extractAutoProficiencies(item),
+    hitDie: item.hit_die ?? item.hitDie,
+    // The builder unlocks cleric domains at 2, unlike the level-1 seed.
+    subclassLevel: item.key === 'cleric' ? 2 : item.subclass_level ?? item.subclassLevel,
+    skillChoices: (choices?.choose ?? extractSkillChoices(item)) +
+      racialChoices.reduce((sum, choice) => sum + choice.count, 0),
+    skills: [...pool, ...racialChoices.flatMap(choice =>
+      choice.options ?? skills.map(skill => skill.key)
+    )].map(skillName),
+    autoProficiencies: granted.map(skillName),
   };
 }
 
@@ -151,7 +169,10 @@ function normalizeReferenceItem(item) {
 export const useReferenceStore = defineStore('referenceStore', {
   state: () => ({
     classes: [],
+    subclasses: [],
+    backgrounds: [],
     races: [],
+    racialTraits: [],
     skills: [],
     feats: [],
     equipment: [],
@@ -196,13 +217,21 @@ export const useReferenceStore = defineStore('referenceStore', {
 
       try {
         const result = await referenceServices.getBootstrap();
-        this.classes = (result?.data?.classes ?? []).map(normalizeReferenceOption);
-        this.races = (result?.data?.races ?? []).map(normalizeReferenceOption);
         this.skills = (result?.data?.skills ?? []).map(normalizeSkill);
         if (!this.skills.length) {
           this.skills = FALLBACK_SKILLS;
         }
-        this.feats = result?.data?.feats ?? [];
+        const data = result?.data ?? {};
+        const normalize = (item) => normalizeReferenceOption(item, this.skills);
+        this.classes = (data.classes ?? []).map(normalize);
+        this.subclasses = data.subclasses ?? [];
+        this.backgrounds = (data.backgrounds ?? []).map(normalize);
+        this.racialTraits = data.racialTraits ?? [];
+        this.races = (data.races ?? []).map(race => normalizeReferenceOption(
+          race, this.skills,
+          this.racialTraits.filter(trait => race.racial_traits?.includes(trait.key)),
+        ));
+        this.feats = data.feats ?? [];
         this.equipment = (result?.data?.equipment ?? []).map(normalizeReferenceItem);
         this.magicItems = (result?.data?.magicItems ?? []).map(normalizeReferenceItem);
         this.loaded = true;

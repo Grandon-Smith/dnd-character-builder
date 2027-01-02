@@ -54,11 +54,11 @@
   <div ref="popoverRef" popover="manual" class="confirm-popover">
     <h3>{{ title }}</h3>
     <p>{{ message }}</p>
-    <div class="confirm-actions">
-      <button type="button" class="secondary" :disabled="busy" @click="onCancel">
+    <div class="confirm-popover__actions">
+      <button type="button" class="button button--secondary" :disabled="busy" @click="onCancel">
         {{ cancelText }}
       </button>
-      <button type="button" class="btn-1" :disabled="busy" @click="onConfirm">
+      <button type="button" class="button button--primary" :disabled="busy" @click="onConfirm">
         {{ confirmText }}
       </button>
     </div>
@@ -80,7 +80,7 @@
     background-color: rgba(0, 0, 0, 0.45);
   }
 
-  .confirm-actions {
+  .confirm-popover__actions {
     margin-top: 1rem;
     display: flex;
     justify-content: flex-end;

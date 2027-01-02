@@ -33,7 +33,7 @@ export async function updateCharacterAvatarUrl(characterId, playerId, avatarUrl)
 export async function updateCharacterAbilityScores(characterId, playerId, abilityScores) {
   return CharacterModel.findOneAndUpdate(
     { _id: characterId, player: playerId },
-    { abilityScores },
+    { abilityScores, scoresAreRaw: true },
     { new: true },
   ).exec();
 }

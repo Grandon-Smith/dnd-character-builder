@@ -26,11 +26,11 @@
 
 <template>
   <NavHeader headerText="Choose Character" />
-  <main class="page">
+  <main class="choose-character page">
     <section
       v-if="characterStore.characters.length"
       role="region"
-      class="characters-container"
+      class="choose-character__cards"
     >
       <ChooseCharacterCard
         v-for="character in characterStore.characters"
@@ -44,16 +44,16 @@
     <p v-else-if="!characterStore.characters.length">
       {{ characterStore.isFetching ? 'Loading characters…' : 'Create your first character to begin.' }}
     </p>
-    <router-link to="/create-character" class="btn-1">Create Character</router-link>
+    <router-link to="/create-character" class="choose-character__create button button--primary">Create Character</router-link>
   </main>
 </template>
 
 <style scoped>
-  main { text-align: center; }
-  .characters-container {
+  .choose-character { text-align: center; }
+  .choose-character__cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
     gap: 1.25rem;
   }
-  .btn-1 { margin-top: 2rem; }
+  .choose-character__create { margin-top: 2rem; }
 </style>

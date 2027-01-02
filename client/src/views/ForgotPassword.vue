@@ -95,7 +95,7 @@
 
 <template>
   <AuthLayout title="Forgot Password">
-    <form @submit.prevent="identityVerified ? resetPassword() : verifyIdentity()">
+    <form class="auth-form" @submit.prevent="identityVerified ? resetPassword() : verifyIdentity()">
       <TextInput
         :errorMsg="usernameInput.errorMsg"
         :hasError="usernameInput.hasError"
@@ -139,13 +139,13 @@
 
       <button
         :disabled="authStore.isFetching || (!identityVerified && !canSubmitIdentity)"
-        class="btn-1"
+        class="button button--primary"
         type="submit"
       >
         {{ identityVerified ? 'Update Password' : 'Verify Account' }}
       </button>
 
-      <p class="alternative"><router-link to="/login">Back to login</router-link></p>
+      <p class="auth-form__alternative"><router-link to="/login">Back to login</router-link></p>
     </form>
   </AuthLayout>
 </template>

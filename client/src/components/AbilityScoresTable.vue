@@ -2,24 +2,48 @@
   import { ref, computed, watch } from 'vue';
   import { calcProficiencyBonus, calcAbilityModifier } from '../utils';
 
+  import { calculateScore } from '../utils/abilityScores.js';
+
   const props = defineProps({
-    infoArray: {
+    breakdown: {
       required: true,
     },
     infoHeader: String,
     characterLevel: Number,
+    characterClasses: {
+      type: Array,
+      default: () => [],
+    },
     savingThrowProfs: Array,
     isSaving: Boolean,
   });
 
   const emit = defineEmits(['save-ability-scores']);
 
+  const baseScores = computed(() => Object.fromEntries(Object.entries(props.breakdown).map(([stat, row]) => [stat, row.raw])));
   const isEditing = ref(false);
-  const editScores = ref({ ...props.infoArray });
+  const editScores = ref({ ...baseScores.value });
   const validationError = ref('');
 
+  const abilityMaximums = computed(() => {
+    const hasLevelTwentyBarbarian = props.characterClasses.some(
+      (characterClass) =>
+        characterClass.name === 'barbarian' && characterClass.level === 20,
+    );
+
+    return Object.fromEntries(
+      Object.keys(baseScores.value).map((ability) => [
+        ability,
+        hasLevelTwentyBarbarian &&
+        (ability === 'strength' || ability === 'constitution')
+          ? 24
+          : 20,
+      ]),
+    );
+  });
+
   watch(
-    () => props.infoArray,
+    () => baseScores.value,
     (newScores) => {
       if (!isEditing.value) {
         editScores.value = { ...newScores };
@@ -29,8 +53,8 @@
   );
 
   const isDirty = computed(() => {
-    return Object.keys(props.infoArray).some(
-      (key) => Number(editScores.value[key]) !== Number(props.infoArray[key]),
+    return Object.keys(baseScores.value).some(
+      (key) => Number(editScores.value[key]) !== Number(baseScores.value[key]),
     );
   });
 
@@ -43,20 +67,20 @@
   });
 
   const hasInvalidScore = computed(() => {
-    return Object.values(editScores.value).some((value) => {
+    return Object.entries(editScores.value).some(([ability, value]) => {
       const score = Number(value);
-      return !Number.isInteger(score) || score < 3 || score > 24;
+      return !Number.isInteger(score) || score < 1 || score > abilityMaximums.value[ability];
     });
   });
 
   function startEditing() {
-    editScores.value = { ...props.infoArray };
+    editScores.value = { ...baseScores.value };
     validationError.value = '';
     isEditing.value = true;
   }
 
   function cancelEditing() {
-    editScores.value = { ...props.infoArray };
+    editScores.value = { ...baseScores.value };
     validationError.value = '';
     isEditing.value = false;
   }
@@ -73,7 +97,7 @@
     }
 
     if (hasInvalidScore.value) {
-      validationError.value = 'All ability scores must be integers between 3 and 24.';
+      validationError.value = 'Ability scores must be integers between 1 and the class maximum.';
       return;
     }
 
@@ -89,9 +113,11 @@
     isEditing.value = false;
   }
 
+  const totals = computed(() => Object.fromEntries(Object.entries(props.breakdown).map(([stat, row]) =>
+    [stat, isEditing.value ? calculateScore(Number(editScores.value[stat]), row.sources).total : row.total])));
+
   function calcSavingThrow(key) {
-    const source = isEditing.value ? editScores.value : props.infoArray;
-    const mod = calcAbilityModifier(source[key]);
+    const mod = calcAbilityModifier(totals.value[key]);
     const pb = calcProficiencyBonus(props.characterLevel);
     const proficient = props.savingThrowProfs?.includes(key);
 
@@ -100,16 +126,16 @@
 </script>
 
 <template>
-  <section class="info-block-container panel">
-    <div class="table-header-row">
+  <section class="ability-scores panel">
+    <div class="u-split-row">
       <h2>{{ infoHeader }}</h2>
-      <button class="secondary" :disabled="isSaving" @click="handleActionClick">
+      <button class="button button--secondary button--compact" :disabled="isSaving" @click="handleActionClick">
         {{ actionLabel }}
       </button>
     </div>
     <p v-if="validationError" role="alert">{{ validationError }}</p>
-    <div class="table-scroll">
-      <table class="ability-table">
+    <div class="u-scroll-x">
+      <table class="source-table ability-scores__table source-table--numeric">
         <thead>
           <tr>
             <th>Ability</th>
@@ -120,21 +146,25 @@
         </thead>
         <tbody>
           <tr
-            v-for="(value, key, i) in isEditing ? editScores : infoArray"
+            v-for="(value, key, i) in totals"
             :key="key + i"
           >
-            <td>{{ key }}</td>
+            <td>{{ key }}{{ breakdown[key].lines.some(line => line.amount) ? '*' : '' }}</td>
             <td>
               <input
                 v-if="isEditing"
                 type="number"
                 v-model.number="editScores[key]"
-                min="3"
-                max="24"
+                min="1"
+                :max="abilityMaximums[key]"
                 step="1"
-                :aria-label="key" class="score-input"
+                :aria-label="key" class="ability-scores__input"
+                :aria-describedby="`score-maximum-${key}`"
               />
               <span v-else>{{ value }}</span>
+              <small v-if="isEditing" :id="`score-maximum-${key}`" class="ability-scores__hint">
+                Base score · Total: {{ value }}
+              </small>
             </td>
             <td>
               <span>
@@ -160,5 +190,6 @@
 </template>
 
 <style scoped>
-  .score-input { width: 4.5rem; padding: .25rem; }
+  .ability-scores__input { width: 4.5rem; padding: .25rem; }
+  .ability-scores__table td:first-child { text-transform: capitalize; }
 </style>
